@@ -185,6 +185,20 @@ signs. The signing keystore is **not** in this repo (see `.gitignore`) —
 future updates must be signed with the same keystore or Android will
 refuse to install them over the old version.
 
-Permissions: `INTERNET` and `RECEIVE_BOOT_COMPLETED` only. Rotation and
+Permissions: `INTERNET`, `RECEIVE_BOOT_COMPLETED`, and
+`REQUEST_INSTALL_PACKAGES` (auto-update install screen). Rotation and
 refetch use inexact alarms (`setAndAllowWhileIdle`) — no exact-alarm
 permission, so a change may land a few minutes late while the phone sleeps.
+
+## Auto-update
+
+On app open the app checks `version.json` online (at most once per
+6 hours). If `versionCode` is newer, it downloads the APK from
+`apkUrl` in the background and opens Android's install screen — one
+Install tap (silent install is not possible). A downloaded version is
+never downloaded again; the install prompt shows at most once a day.
+
+Release steps for Ayaz: bump versionCode/versionName, build + sign
+with the same keystore, publish the GitHub Release with the APK, and
+update `version.json` **last** (versionCode, versionName, apkUrl).
+Release notes stay minimal.

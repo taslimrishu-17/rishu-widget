@@ -48,7 +48,8 @@ public class MainActivity extends Activity {
 
     private LinearLayout root;
     private ScrollView scrollView;
-    private Object backCallback; // OnBackInvokedCallback on API 33+
+    private Object backCallback;
+    private String updateStatus = ""; // OnBackInvokedCallback on API 33+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
@@ -81,6 +82,12 @@ public class MainActivity extends Activity {
         registerPredictiveBack();
         render();
         refreshOnline(false);
+        AutoUpdate.check(this, new AutoUpdate.Status() {
+            @Override public void onStatus(String text) {
+                updateStatus = text == null ? "" : text;
+                render();
+            }
+        });
     }
 
     @Override
@@ -197,6 +204,11 @@ public class MainActivity extends Activity {
                 12.5f, MUTED, false);
         sub.setPadding(0, dp(3), 0, dp(8));
         root.addView(sub);
+        if (!updateStatus.isEmpty()) {
+            TextView upd = text(updateStatus, 11.5f, GOLD, false);
+            upd.setPadding(0, 0, 0, dp(8));
+            root.addView(upd);
+        }
 
         // Remote-settings indicator: Ayaz controls settings online;
         // a manual change is a local override until reset here.
