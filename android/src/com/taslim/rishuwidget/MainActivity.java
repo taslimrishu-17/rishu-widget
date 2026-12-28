@@ -11,6 +11,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.net.Uri;
 import android.os.Looper;
+import android.os.PowerManager;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
@@ -282,6 +285,7 @@ public class MainActivity extends Activity {
         }
         settingsRow.setPadding(0, 0, 0, dp(14));
         root.addView(settingsRow);
+        root.addView(permissionSection(accent));
 
         // Category sets
         List<String> categories = now.content.categories();
@@ -477,7 +481,7 @@ public class MainActivity extends Activity {
         root.addView(refreshRow);
 
         // Interval + shuffle
-        root.addView(sectionTitle("কতক্ষণ পর পর বদলাবে"));
+        root.addView(sectionTitle("📚 পড়া · কতক্ষণ পর পর বদলাবে"));
         int[] values = {0, 5, 10, 15, 30, 60, 180, 360, 720, 1440};
         String[] labels = {"অনলাইন অনুযায়ী", "৫ মিনিট", "১০ মিনিট", "১৫ মিনিট",
                 "৩০ মিনিট", "১ ঘণ্টা", "৩ ঘণ্টা", "৬ ঘণ্টা", "১২ ঘণ্টা", "২৪ ঘণ্টা"};
@@ -524,20 +528,29 @@ public class MainActivity extends Activity {
         root.addView(smartNote);
 
         // Falling study cards over other apps
-        root.addView(sectionTitle("ভেসে পড়া কার্ড"));
+        root.addView(sectionTitle("🍃 ভেসে পড়া কার্ড"));
         boolean fallOn = ContentStore.fallEnabled(this);
         boolean canDraw = FallService.canDrawOverlays(this);
         TextView fallNote = text(
                 "অন্য app ব্যবহারের সময় (Facebook, video, chat) মাঝে মাঝে "
                         + "পাতা, বাবল, পাপড়ির মতো সুন্দর আকারে পড়ার লেখা "
                         + "ওপর থেকে ভেসে নামবে, যাতে চোখে পড়ে আর revision হয়। "
-                        + "ওটাতে tap করলে ওপরের দিকে ছুড়ে খেলাও যাবে। এখন প্রতি "
+                        + "ওটাতে tap করলেও কিছু হবে না, নিচের app-এই tap কাজ করবে। এখন প্রতি "
                         + Bn.num(ContentStore.fallIntervalSeconds(this))
                         + " সেকেন্ড পর পর আসছে; সময়টা আয়াজ অনলাইন থেকে "
                         + "বদলে দিতে পারবে।",
                 12.5f, MUTED, false);
         fallNote.setPadding(dp(4), 0, dp(4), dp(10));
         root.addView(fallNote);
+        TextView fallValues = text("এখন: " + ContentStore.fallShape(this)
+                + " · " + ContentStore.fallSize(this)
+                + " · " + Bn.num(ContentStore.fallDurationSeconds(this)) + " সেকেন্ডে নামে"
+                + (ContentStore.quietHours(this).isEmpty() ? ""
+                        : " · রাতে বন্ধ " + ContentStore.quietHours(this))
+                + " — সব আয়াজ অনলাইন থেকে বদলাতে পারবে",
+                12, accent, false);
+        fallValues.setPadding(dp(4), 0, dp(4), dp(10));
+        root.addView(fallValues);
         LinearLayout fallChips = chipRow();
         fallChips.addView(chip("চালু", fallOn, accent, new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -566,25 +579,8 @@ public class MainActivity extends Activity {
                     }));
         }
         root.addView(scroller(fallChips));
-        if (!canDraw) {
-            TextView permNote = text(
-                    "একবার অনুমতি লাগবে: অন্য app-এর ওপরে কার্ড দেখানোর "
-                            + "অনুমতি দিলেই নিজে নিজে চালু হয়ে যাবে।",
-                    12.5f, GOLD, false);
-            permNote.setPadding(dp(4), dp(10), dp(4), dp(8));
-            root.addView(permNote);
-            LinearLayout permRow = chipRow();
-            permRow.addView(chip("অনুমতি দাও", true, accent,
-                    new View.OnClickListener() {
-                        @Override public void onClick(View v) {
-                            openOverlayPermissionSettings();
-                        }
-                    }));
-            root.addView(permRow);
-        }
-
         // Widget appearance
-        root.addView(sectionTitle("Widget-এর চেহারা"));
+        root.addView(sectionTitle("✨ Widget"));
         root.addView(miniLabel("রঙ (wallpaper-এর সাথে মিলিয়ে)"));
         String[][] accents = {{"wallpaper", "Wallpaper নীল"}, {"gold", "সোনালি"},
                 {"mint", "Mint"}, {"violet", "বেগুনি"}, {"rose", "গোলাপি"}};
@@ -653,7 +649,7 @@ public class MainActivity extends Activity {
         root.addView(scroller(textChips));
 
         // All cards in the current set
-        root.addView(sectionTitle("সব কার্ড (" + Bn.num(now.eligible.size()) + "টা)"));
+        root.addView(sectionTitle("🗂 সব কার্ড (" + Bn.num(now.eligible.size()) + "টা)"));
         LinearLayout list = glassCard();
         for (int i = 0; i < now.eligible.size(); i++) {
             final Rotation.Item cardItem = now.eligible.get(i);
@@ -696,7 +692,7 @@ public class MainActivity extends Activity {
         root.addView(list);
 
         // Widget instructions
-        root.addView(sectionTitle("Widget বসানোর নিয়ম"));
+        root.addView(sectionTitle("📌 Widget বসানোর নিয়ম"));
         LinearLayout how = glassCard();
         how.addView(text("১. ফোনের home screen-এ খালি জায়গায় চেপে ধরে রাখো।\n"
                 + "২. Widgets-এ যাও।\n"
@@ -705,6 +701,122 @@ public class MainActivity extends Activity {
                 + "⇋ উল্টানো, ✗ জানি না, ✓ জানি আর MCQ-র উত্তর — সব করা যাবে।",
                 14.5f, SOFT, false));
         root.addView(how);
+    }
+
+
+    // ---------------- permission checklist ----------------
+
+    private LinearLayout permissionSection(int accent) {
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        wrap.addView(sectionTitle("🔐 অনুমতি"));
+        LinearLayout card = glassCard();
+        TextView intro = text("একবার সবগুলো ✓ করে দিলে আর কিছু করা লাগবে না — "
+                + "এরপর পড়া আর settings সব অনলাইন থেকে বদলাবে।",
+                12.5f, MUTED, false);
+        intro.setPadding(0, 0, 0, dp(6));
+        card.addView(intro);
+        card.addView(permRow("অন্য app-এর ওপরে দেখানো",
+                "ভেসে পড়া পাতা/বাবলের জন্য",
+                FallService.canDrawOverlays(this), accent,
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        openOverlayPermissionSettings();
+                    }
+                }));
+        card.addView(divider());
+        boolean notifOk = Build.VERSION.SDK_INT < 33
+                || checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                        == PackageManager.PERMISSION_GRANTED;
+        card.addView(permRow("Notification",
+                "ভেসে পড়া কার্ডের ছোট notice-এর জন্য", notifOk, accent,
+                new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        if (Build.VERSION.SDK_INT >= 33
+                                && checkSelfPermission(
+                                        "android.permission.POST_NOTIFICATIONS")
+                                        != PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(new String[]{
+                                    "android.permission.POST_NOTIFICATIONS"}, 7);
+                        } else {
+                            openSettings(new Intent(
+                                    Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                    .putExtra(Settings.EXTRA_APP_PACKAGE,
+                                            getPackageName()));
+                        }
+                    }
+                }));
+        card.addView(divider());
+        boolean installOk = Build.VERSION.SDK_INT < 26
+                || getPackageManager().canRequestPackageInstalls();
+        card.addView(permRow("অজানা app install",
+                "Auto-update-এর জন্য (শুধু একবার Install চাপতে হবে)",
+                installOk, accent, new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        openSettings(new Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())));
+                    }
+                }));
+        card.addView(divider());
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        boolean batteryOk = pm != null
+                && pm.isIgnoringBatteryOptimizations(getPackageName());
+        card.addView(permRow("Battery unrestricted",
+                "Samsung যাতে ভেসে পড়া কার্ড বন্ধ না করে",
+                batteryOk, accent, new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        openSettings(new Intent(
+                                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                Uri.parse("package:" + getPackageName())));
+                    }
+                }));
+        card.addView(divider());
+        int widgetCount = 0;
+        try {
+            widgetCount = AppWidgetManager.getInstance(this).getAppWidgetIds(
+                    new ComponentName(this, WidgetProvider.class)).length;
+        } catch (Exception e) { }
+        card.addView(permRow("Widget বসানো",
+                widgetCount > 0 ? "Home screen-এ বসানো আছে"
+                        : "Home screen চেপে ধরে Widgets → Rishú Widget",
+                widgetCount > 0, accent, null));
+        wrap.addView(card);
+        return wrap;
+    }
+
+    private LinearLayout permRow(String label, String why, boolean ok,
+            int accent, View.OnClickListener listener) {
+        LinearLayout line = row();
+        line.setPadding(dp(2), dp(11), dp(2), dp(11));
+        TextView status = text(ok ? "✓" : "বাকি", ok ? 17 : 12,
+                ok ? GREEN_OK : GOLD, true);
+        status.setWidth(dp(44));
+        status.setGravity(Gravity.CENTER);
+        line.addView(status);
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        texts.addView(text(label, 15, INK, true));
+        texts.addView(text(why, 12, MUTED, false));
+        line.addView(texts);
+        if (!ok && listener != null) {
+            line.addView(chip("অনুমতি দাও", true, accent, listener));
+        }
+        return line;
+    }
+
+    private void openSettings(Intent intent) {
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            try {
+                startActivity(new Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) { }
+        }
     }
 
     private void refreshOnline(final boolean announce) {

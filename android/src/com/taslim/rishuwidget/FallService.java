@@ -20,7 +20,6 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
 
@@ -34,11 +33,10 @@ import java.util.Random;
  * flower (fallShape, default mix) — with short study text inside it
  * drops simply from the top of the screen down over whatever app is
  * in use (Facebook, video, chat), swaying/fluttering as it falls,
- * 1 at a time (sometimes 2), never a constant rain. Tapping the
- * item tosses it upward once; gravity brings it back down and it
- * keeps falling out (re-tappable, 30s lifetime cap). The window is
- * only as big as the item, so every other tap passes to the app
- * underneath. Pauses while the screen is off or the phone is
+ * 1 at a time (sometimes 2), never a constant rain. The item does
+ * not react to tap at all: the overlay window is touch-through
+ * (FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE), so every tap reaches
+ * the app underneath and works normally while it falls past. Pauses while the screen is off or the phone is
  * locked, and inside Rishú Widget itself.
  *
  * A foreground service (specialUse type, minimal low-importance
@@ -254,6 +252,7 @@ public class FallService extends Service {
         if (pm != null && !pm.isInteractive()) return true;
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
         if (km != null && km.isKeyguardLocked()) return true;
+        if (ContentStore.inQuietHoursNow(this)) return true;
         // Not inside Rishú Widget itself; every other app gets cards.
         return MainActivity.isForeground();
     }
@@ -318,13 +317,11 @@ public class FallService extends Service {
         final int heightPx;
         final int screenH;
         final long startMs;
-        float baseX;       // px, moves only when tossed sideways
+        final float baseX; // px
+        final float baseAlpha;
+        final float speedScale;
         float y;           // px (top edge)
         float vyDp;        // dp/s, + down
-        float vxDp;        // dp/s
-        float spin;        // deg/s after a tap, decays
-        float rotation;
-        boolean tossed;
         int bounces;
         long deadlineMs;
         long lastMs;
@@ -332,7 +329,7 @@ public class FallService extends Service {
 
         Item(View view, WindowManager.LayoutParams params, String style,
                 int widthPx, int heightPx, int screenH, float baseX,
-                float startY) {
+                float startY, float baseAlpha, int durationSeconds) {
             this.view = view;
             this.params = params;
             this.style = style;
@@ -343,19 +340,12 @@ public class FallService extends Service {
             this.y = startY;
             this.vyDp = FallPhysics.startVy(style);
             this.startMs = System.currentTimeMillis();
-            this.deadlineMs = startMs + 11000L;
+            this.baseAlpha = baseAlpha;
+            this.speedScale = 8f / Math.max(4, Math.min(15, durationSeconds));
+            this.deadlineMs = startMs + (durationSeconds + 3) * 1000L;
             this.lastMs = startMs;
         }
 
-        void toss() {
-            vyDp = FallPhysics.TOSS_VY_DP_S;
-            vxDp = (random.nextFloat() - 0.5f) * 90f;
-            spin = (random.nextBoolean() ? 1f : -1f)
-                    * (70f + random.nextFloat() * 80f);
-            tossed = true;
-            deadlineMs = FallPhysics.deadlineAfterTap(
-                    startMs, System.currentTimeMillis());
-        }
 
         @Override public void run() {
             if (removed) return;
@@ -364,28 +354,17 @@ public class FallService extends Service {
             lastMs = now;
             float density = getResources().getDisplayMetrics().density;
 
-            vyDp = FallPhysics.nextVy(vyDp, dt, tossed);
-            if (tossed && vyDp > FallPhysics.TERMINAL_VY_DP_S) {
-                tossed = false; // back to gentle fall
-            }
-            y = FallPhysics.nextY(y, vyDp * density, dt);
-            baseX += vxDp * density * dt;
-            vxDp *= (1f - 1.6f * dt); // air drag
-            spin *= (1f - 1.2f * dt);
-            rotation += spin * dt;
+            vyDp = FallPhysics.nextVy(vyDp, dt);
+            y = FallPhysics.nextY(y, vyDp * speedScale * density, dt);
 
             // Bounce style: two soft bounces near 62% height.
             float floorY = screenH * 0.62f;
-            if ("bounce".equals(style) && !tossed && bounces < 2
+            if ("bounce".equals(style) && bounces < 2
                     && y >= floorY && vyDp > 0f) {
                 y = floorY;
                 vyDp = FallPhysics.bounceVy(vyDp * 2.2f);
-                tossed = true;
                 bounces++;
             }
-            // Keep the item on screen sideways.
-            int screenW = getResources().getDisplayMetrics().widthPixels;
-            baseX = Math.max(0f, Math.min(baseX, screenW - widthPx));
 
             float ageS = (now - startMs) / 1000f;
             float swayAmp = "leaf".equals(style) ? dp(40)
@@ -393,7 +372,7 @@ public class FallService extends Service {
                     : "bubble".equals(style) ? dp(16) : dp(6);
             float swayFreq = "leaf".equals(style) ? 0.85f : 0.65f;
             float x = baseX + (float) Math.sin(ageS * Math.PI * 2 * swayFreq)
-                    * swayAmp * (tossed ? 0.35f : 1f);
+                    * swayAmp;
             float flutter = "leaf".equals(style)
                     ? (float) Math.sin(ageS * Math.PI * 2 * swayFreq) * 9f
                     : "parachute".equals(style)
@@ -412,8 +391,8 @@ public class FallService extends Service {
 
             params.x = Math.round(x);
             params.y = Math.round(y);
-            view.setAlpha(alpha);
-            view.setRotation(rotation + flutter);
+            view.setAlpha(alpha * baseAlpha);
+            view.setRotation(flutter);
             try {
                 windowManager.updateViewLayout(view, params);
             } catch (Exception e) {
@@ -444,9 +423,10 @@ public class FallService extends Service {
         int screenH = metrics.heightPixels;
         float margin = dp(20);
         float maxX = Math.max(margin, screenW - width - margin);
-        float baseX = xBias > 0f
-                ? margin + (maxX - margin) * (0.55f + random.nextFloat() * 0.45f)
-                : margin + (maxX - margin) * random.nextFloat();
+        float laneFrac = ContentStore.fallLaneFraction(
+                ContentStore.fallLane(this), random.nextFloat());
+        if (xBias > 0f) laneFrac = Math.min(0.95f, laneFrac + 0.35f);
+        float baseX = margin + (maxX - margin) * laneFrac;
         float startY = -height - dp(12);
 
         final WindowManager.LayoutParams params =
@@ -455,7 +435,8 @@ public class FallService extends Service {
                         Build.VERSION.SDK_INT >= 26
                                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                                 : WindowManager.LayoutParams.TYPE_PHONE,
-                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+                                | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                                 | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                                 | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                         PixelFormat.TRANSLUCENT);
@@ -468,18 +449,9 @@ public class FallService extends Service {
         } catch (Exception e) {
             return; // permission revoked mid-flight etc.
         }
-        final Item falling = new Item(view, params, style, width, height,
-                screenH, baseX, startY);
-        // Tap the item itself: toss it upward, then it falls back down.
-        view.setOnTouchListener(new View.OnTouchListener() {
-            @Override public boolean onTouch(View v, MotionEvent event) {
-                if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                    falling.toss();
-                    return true;
-                }
-                return true;
-            }
-        });
+        Item falling = new Item(view, params, style, width, height,
+                screenH, baseX, startY, ContentStore.fallAlpha(this),
+                ContentStore.fallDurationSeconds(this));
         activeItems.add(falling);
         handler.post(falling);
     }
@@ -522,7 +494,8 @@ public class FallService extends Service {
         int maxChars = ContentStore.fallTextMaxChars(fallSize);
         return new FallShapeView(this, shape, fallSize,
                 ContentStore.truncateText(main, maxChars),
-                ContentStore.truncateText(sub, maxChars));
+                ContentStore.truncateText(sub, maxChars),
+                ContentStore.fallTextScale(ContentStore.fallTextSize(this)));
     }
 
     private int dp(float v) {

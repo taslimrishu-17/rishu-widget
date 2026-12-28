@@ -82,7 +82,10 @@ public final class ContentStore {
             + "\"opacity\":\"medium\",\"accent\":\"wallpaper\",\"textColor\":\"white\","
             + "\"textSize\":\"medium\",\"fallEnabled\":true,"
             + "\"fallIntervalSeconds\":60,\"fallStyle\":\"mix\","
-            + "\"fallMaxCards\":1,\"fallSize\":\"small\",\"fallShape\":\"mix\"},\"items\":["
+            + "\"fallMaxCards\":1,\"fallSize\":\"small\",\"fallShape\":\"mix\","
+            + "\"fallAlpha\":0.9,\"fallDurationSeconds\":8,\"fallLane\":\"random\","
+            + "\"fallTextSize\":\"medium\",\"widgetSymbolAlpha\":0.75,"
+            + "\"rotationEnabled\":true,\"quietHours\":\"\"},\"items\":["
             + "{\"id\":\"sample-info\",\"type\":\"info\",\"category\":\"তথ্য\","
             + "\"title\":\"আসসালামু আলাইকুম\","
             + "\"body\":\"এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।\"},"
@@ -129,6 +132,13 @@ public final class ContentStore {
         public Integer fallMaxCards;
         public String fallSize;
         public String fallShape;
+        public Double fallAlpha;
+        public Integer fallDurationSeconds;
+        public String fallLane;
+        public String fallTextSize;
+        public Double widgetSymbolAlpha;
+        public Boolean rotationEnabled;
+        public String quietHours;
     }
 
     public static final class Content {
@@ -322,6 +332,21 @@ public final class ContentStore {
         if (o.has("fallShape") && normalizeFallShape(o.optString("fallShape", "")) != null) {
             st.fallShape = normalizeFallShape(o.optString("fallShape", ""));
         }
+        if (o.has("fallAlpha")) st.fallAlpha = clampAlpha(o.optDouble("fallAlpha", 0.9), 0.3);
+        if (o.has("fallDurationSeconds")) {
+            st.fallDurationSeconds = clampFallDuration(o.optInt("fallDurationSeconds", 8));
+        }
+        if (o.has("fallLane") && normalizeFallLane(o.optString("fallLane", "")) != null) {
+            st.fallLane = normalizeFallLane(o.optString("fallLane", ""));
+        }
+        if (o.has("fallTextSize") && normalizeTextSize(o.optString("fallTextSize", "")) != null) {
+            st.fallTextSize = normalizeTextSize(o.optString("fallTextSize", ""));
+        }
+        if (o.has("widgetSymbolAlpha")) {
+            st.widgetSymbolAlpha = clampAlpha(o.optDouble("widgetSymbolAlpha", 0.75), 0.3);
+        }
+        if (o.has("rotationEnabled")) st.rotationEnabled = o.optBoolean("rotationEnabled", true);
+        if (o.has("quietHours")) st.quietHours = normalizeQuietHours(o.optString("quietHours", ""));
         return st;
     }
 
@@ -444,6 +469,71 @@ public final class ContentStore {
         return s;
     }
 
+    /** Alpha  min..1.0 (NaN -> default-ish min..1 handled by caller values). */
+    public static double clampAlpha(double v, double min) {
+        if (Double.isNaN(v)) return Math.max(min, 0.9);
+        if (v < min) return min;
+        if (v > 1.0) return 1.0;
+        return v;
+    }
+
+    /** Falling duration seconds, clamped 4-15. */
+    public static int clampFallDuration(int seconds) {
+        if (seconds < 4) return 4;
+        if (seconds > 15) return 15;
+        return seconds;
+    }
+
+    /** random/left/center/right, null when invalid. */
+    public static String normalizeFallLane(String v) {
+        if (v == null) return null;
+        v = v.trim().toLowerCase();
+        if (v.equals("random") || v.equals("left") || v.equals("center")
+                || v.equals("right")) return v;
+        return null;
+    }
+
+    /** Lane centre as fraction of usable width; random uses given 0..1. */
+    public static float fallLaneFraction(String lane, float random01) {
+        String l = normalizeFallLane(lane);
+        if ("left".equals(l)) return 0.08f;
+        if ("center".equals(l)) return 0.5f;
+        if ("right".equals(l)) return 0.92f;
+        float r = random01 < 0f ? 0f : random01 > 1f ? 1f : random01;
+        return r;
+    }
+
+    /** fallTextSize scale: S=0.85 M=1 L=1.18. */
+    public static float fallTextScale(String size) {
+        String s = normalizeTextSize(size);
+        if ("S".equals(s)) return 0.85f;
+        if ("L".equals(s)) return 1.18f;
+        return 1f;
+    }
+
+    /** "23:00-06:00" valid range, "" when off/invalid/equal. */
+    public static String normalizeQuietHours(String v) {
+        if (v == null) return "";
+        v = v.trim();
+        if (v.isEmpty()) return "";
+        String[] parts = v.split("-");
+        if (parts.length != 2) return "";
+        int a = parseTime(parts[0]), b = parseTime(parts[1]);
+        if (a < 0 || b < 0 || a == b) return "";
+        return String.format(java.util.Locale.US, "%02d:%02d-%02d:%02d",
+                a / 60, a % 60, b / 60, b % 60);
+    }
+
+    /** True when minuteOfDay is inside quiet range (wraps midnight). */
+    public static boolean inQuietHours(int minuteOfDay, String quietHours) {
+        String q = normalizeQuietHours(quietHours);
+        if (q.isEmpty()) return false;
+        int a = parseTime(q.substring(0, 5)), b = parseTime(q.substring(6, 11));
+        int m = ((minuteOfDay % 1440) + 1440) % 1440;
+        if (a < b) return m >= a && m < b;
+        return m >= a || m < b;
+    }
+
     /** Shortens falling-card text with an ellipsis. */
     public static String truncateText(String text, int maxChars) {
         if (text == null) return "";
@@ -490,9 +580,27 @@ public final class ContentStore {
         }
         int interval = Rotation.effectiveInterval(
                 content.intervalMinutes, intervalOverride(ctx));
+        long nowMs = System.currentTimeMillis();
+        // rotationEnabled=false or quiet hours: card stays put
+        // (manual ‹ › / ✓ ✗ offset still works from the frozen slot).
+        long computeMs = nowMs;
+        if (!rotationEnabled(ctx) || inQuietHoursNow(ctx)) {
+            long frozen = manualOffsetSetAt(ctx);
+            computeMs = frozen > 0 ? frozen : 0L;
+            // Scheduled sets: freeze at a fixed daytime instant.
+            boolean timed = false;
+            for (Rotation.Item it : eligible) if (it.timeMinutes >= 0) timed = true;
+            if (timed) {
+                java.util.Calendar cal = java.util.Calendar.getInstance();
+                cal.setTimeInMillis(nowMs);
+                cal.set(java.util.Calendar.HOUR_OF_DAY, 12);
+                cal.set(java.util.Calendar.MINUTE, 0);
+                cal.set(java.util.Calendar.SECOND, 0);
+                computeMs = cal.getTimeInMillis();
+            }
+        }
         Rotation.Result result = Rotation.compute(eligible, weights, shuffle(ctx),
-                interval, manualOffset(ctx), manualOffsetSetAt(ctx),
-                System.currentTimeMillis());
+                interval, manualOffset(ctx), manualOffsetSetAt(ctx), computeMs);
 
         // A pinned card (tapped in the app list) wins until it expires.
         String pinnedId = prefs(ctx).getString(KEY_PINNED_ID, "");
@@ -827,5 +935,53 @@ public final class ContentStore {
         String remote = remoteSettings(ctx).fallSize;
         String size = normalizeFallSize(remote);
         return size == null ? "small" : size;
+    }
+
+    /** Falling shape transparency multiplier 0.3-1.0 (default 0.9). */
+    public static float fallAlpha(Context ctx) {
+        Double remote = remoteSettings(ctx).fallAlpha;
+        return (float) clampAlpha(remote == null ? 0.9 : remote, 0.3);
+    }
+
+    /** Falling duration seconds 4-15 (default 8; longer = slower). */
+    public static int fallDurationSeconds(Context ctx) {
+        Integer remote = remoteSettings(ctx).fallDurationSeconds;
+        return clampFallDuration(remote == null ? 8 : remote);
+    }
+
+    /** random (default) / left / center / right. */
+    public static String fallLane(Context ctx) {
+        String lane = normalizeFallLane(remoteSettings(ctx).fallLane);
+        return lane == null ? "random" : lane;
+    }
+
+    /** Falling text size S/M/L (default M). */
+    public static String fallTextSize(Context ctx) {
+        String size = normalizeTextSize(remoteSettings(ctx).fallTextSize);
+        return size == null ? "M" : size;
+    }
+
+    /** Widget corner-symbol alpha 0.3-1.0 (default 0.75). */
+    public static float widgetSymbolAlpha(Context ctx) {
+        Double remote = remoteSettings(ctx).widgetSymbolAlpha;
+        return (float) clampAlpha(remote == null ? 0.75 : remote, 0.3);
+    }
+
+    /** Widget card auto-rotation on/off (default on). */
+    public static boolean rotationEnabled(Context ctx) {
+        Boolean remote = remoteSettings(ctx).rotationEnabled;
+        return remote == null ? true : remote;
+    }
+
+    /** Quiet range "23:00-06:00" or "" (default off). */
+    public static String quietHours(Context ctx) {
+        return normalizeQuietHours(remoteSettings(ctx).quietHours);
+    }
+
+    public static boolean inQuietHoursNow(Context ctx) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        int minute = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60
+                + cal.get(java.util.Calendar.MINUTE);
+        return inQuietHours(minute, quietHours(ctx));
     }
 }

@@ -185,8 +185,9 @@ public class WidgetProvider extends AppWidgetProvider {
 
         // No chrome rows: study text fills the whole widget,
         // tiny transparent symbols overlay the bottom-end corner.
+        float symA = ContentStore.widgetSymbolAlpha(context);
         views.setTextColor(R.id.widget_refresh,
-                black ? 0x80141414 : 0x80FFFFFF);
+                withAlpha(black ? 0x141414 : 0xFFFFFF, 0.55f * symA));
 
         // Scrollable study text (long cards scroll in-widget).
         Intent scrollIntent = new Intent(context, CardScrollService.class);
@@ -250,21 +251,21 @@ public class WidgetProvider extends AppWidgetProvider {
                 item.isFlippable() ? View.VISIBLE : View.GONE);
         views.setTextViewText(R.id.widget_flip, "⇋");
         views.setTextColor(R.id.widget_flip,
-                (accent & 0x00FFFFFF) | 0x99000000);
+                withAlpha(accent & 0x00FFFFFF, symA));
         views.setTextViewText(R.id.widget_know, "✓");
-        views.setTextColor(R.id.widget_know, 0xB37FE0A8);
+        views.setTextColor(R.id.widget_know, withAlpha(0x7FE0A8, symA));
         views.setContentDescription(R.id.widget_know, "জানি");
         views.setTextViewText(R.id.widget_dontknow, "✗");
-        views.setTextColor(R.id.widget_dontknow, 0xB3FF9D94);
+        views.setTextColor(R.id.widget_dontknow, withAlpha(0xFF9D94, symA));
         views.setContentDescription(R.id.widget_dontknow, "জানি না");
         views.setContentDescription(R.id.widget_flip, flipped ? "সামনে" : "উল্টাও");
         views.setContentDescription(R.id.widget_prev, "আগের কার্ড");
         views.setContentDescription(R.id.widget_next, "পরের কার্ড");
         views.setContentDescription(R.id.widget_refresh, "refresh");
         views.setTextColor(R.id.widget_prev,
-                black ? 0x80141414 : 0x99FFFFFF);
+                withAlpha(black ? 0x141414 : 0xFFFFFF, symA));
         views.setTextColor(R.id.widget_next,
-                black ? 0x80141414 : 0x99FFFFFF);
+                withAlpha(black ? 0x141414 : 0xFFFFFF, symA));
 
         Intent open = new Intent(context, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -287,6 +288,11 @@ public class WidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_dontknow,
                 broadcastPi(context, ACTION_DONTKNOW, 16));
         return views;
+    }
+
+    static int withAlpha(int rgb, float alpha) {
+        float a = alpha < 0f ? 0f : alpha > 1f ? 1f : alpha;
+        return (Math.round(a * 255f) << 24) | (rgb & 0x00FFFFFF);
     }
 
     private static int smallerPositive(Bundle options, String a,
@@ -317,9 +323,12 @@ public class WidgetProvider extends AppWidgetProvider {
         if (alarms == null) return;
         ContentStore.Now now = ContentStore.now(context);
         long t = System.currentTimeMillis();
-        long tickAt = Math.max(now.result.nextChangeMs + 1500L, t + 60000L);
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, tickAt,
-                broadcastPi(context, ACTION_TICK, 21));
+        if (ContentStore.rotationEnabled(context)
+                && !ContentStore.inQuietHoursNow(context)) {
+            long tickAt = Math.max(now.result.nextChangeMs + 1500L, t + 60000L);
+            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, tickAt,
+                    broadcastPi(context, ACTION_TICK, 21));
+        }
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t + REFETCH_MS,
                 broadcastPi(context, ACTION_REFRESH, 22));
     }

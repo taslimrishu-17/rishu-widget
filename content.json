@@ -1,100 +1,107 @@
 {
+  "version": 1,
   "intervalMinutes": 15,
+  "settings": {
+    "intervalMinutes": 15,
+    "category": "সব",
+    "shuffle": true,
+    "opacity": "medium",
+    "accent": "wallpaper",
+    "textColor": "white",
+    "textSize": "medium",
+    "fallEnabled": true,
+    "fallIntervalSeconds": 60,
+    "fallStyle": "mix",
+    "fallMaxCards": 1,
+    "fallSize": "small",
+    "fallShape": "mix",
+    "fallAlpha": 0.9,
+    "fallDurationSeconds": 8,
+    "fallLane": "random",
+    "fallTextSize": "medium",
+    "widgetSymbolAlpha": 0.75,
+    "rotationEnabled": true,
+    "quietHours": ""
+  },
   "items": [
     {
-      "body": "এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।",
-      "category": "তথ্য",
       "id": "sample-info",
+      "type": "info",
+      "category": "তথ্য",
       "title": "আসসালামু আলাইকুম",
-      "type": "info"
+      "body": "এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।"
     },
     {
-      "antonym": "Lazy",
-      "category": "Vocabulary",
-      "example": "He is diligent in his studies.",
       "id": "sample-vocab-diligent",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Diligent",
       "meaning": "পরিশ্রমী",
       "synonym": "Hardworking",
-      "type": "vocab",
-      "word": "Diligent"
+      "antonym": "Lazy",
+      "example": "He is diligent in his studies."
     },
     {
-      "antonym": "Scarce",
-      "category": "Vocabulary",
-      "example": "The river has abundant water.",
       "id": "sample-vocab-abundant",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abundant",
       "meaning": "প্রচুর",
       "synonym": "Plentiful",
-      "type": "vocab",
-      "word": "Abundant"
+      "antonym": "Scarce",
+      "example": "The river has abundant water."
     },
     {
-      "antonym": "Dishonest",
-      "category": "Vocabulary",
-      "example": "She gave a candid answer.",
       "id": "sample-vocab-candid",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Candid",
       "meaning": "অকপট, স্পষ্টবাদী",
       "synonym": "Frank",
-      "type": "vocab",
-      "word": "Candid"
+      "antonym": "Dishonest",
+      "example": "She gave a candid answer."
     },
     {
-      "back": "সমার্থক শব্দ — একই বা কাছাকাছি অর্থের শব্দ।",
+      "id": "sample-flash-synonym",
+      "type": "flashcard",
       "category": "Flashcard",
       "front": "Synonym মানে কী?",
-      "id": "sample-flash-synonym",
-      "type": "flashcard"
+      "back": "সমার্থক শব্দ — একই বা কাছাকাছি অর্থের শব্দ।"
     },
     {
-      "back": "বিপরীতার্থক শব্দ — উল্টো অর্থের শব্দ।",
+      "id": "sample-flash-antonym",
+      "type": "flashcard",
       "category": "Flashcard",
       "front": "Antonym মানে কী?",
-      "id": "sample-flash-antonym",
-      "type": "flashcard"
+      "back": "বিপরীতার্থক শব্দ — উল্টো অর্থের শব্দ।"
     },
     {
-      "answerIndex": 1,
-      "category": "MCQ",
-      "explanation": "Joyful মানে খুব আনন্দিত।",
       "id": "sample-mcq-joyful",
+      "type": "mcq",
+      "category": "MCQ",
+      "question": "Which word means ‘very happy’?",
       "options": [
         "Sad",
         "Joyful",
         "Tired",
         "Angry"
       ],
-      "question": "Which word means ‘very happy’?",
-      "type": "mcq"
+      "answerIndex": 1,
+      "explanation": "Joyful মানে খুব আনন্দিত।"
     },
     {
-      "answerIndex": 1,
-      "category": "MCQ",
-      "explanation": "Rapid মানে দ্রুত।",
       "id": "sample-mcq-rapid",
+      "type": "mcq",
+      "category": "MCQ",
+      "question": "‘Rapid’ শব্দের অর্থ কোনটি?",
       "options": [
         "ধীর",
         "দ্রুত",
         "নরম",
         "ভারী"
       ],
-      "question": "‘Rapid’ শব্দের অর্থ কোনটি?",
-      "type": "mcq"
+      "answerIndex": 1,
+      "explanation": "Rapid মানে দ্রুত।"
     }
-  ],
-  "settings": {
-    "accent": "wallpaper",
-    "category": "সব",
-    "fallEnabled": true,
-    "fallIntervalSeconds": 60,
-    "fallMaxCards": 1,
-    "fallShape": "mix",
-    "fallSize": "small",
-    "fallStyle": "mix",
-    "intervalMinutes": 15,
-    "opacity": "medium",
-    "shuffle": true,
-    "textColor": "white",
-    "textSize": "medium"
-  },
-  "version": 1
+  ]
 }

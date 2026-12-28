@@ -26,6 +26,7 @@ public class FallShapeView extends View {
     private final String fallSize;
     private final String main;
     private final String sub;
+    private final float textScale;
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint detailPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -34,11 +35,17 @@ public class FallShapeView extends View {
 
     public FallShapeView(Context ctx, String shape, String fallSize,
             String main, String sub) {
+        this(ctx, shape, fallSize, main, sub, 1f);
+    }
+
+    public FallShapeView(Context ctx, String shape, String fallSize,
+            String main, String sub, float textScale) {
         super(ctx);
         this.shape = "blob".equals(shape) ? "flower" : shape;
         this.fallSize = fallSize == null ? "small" : fallSize;
         this.main = main == null ? "" : main;
         this.sub = sub == null ? "" : sub;
+        this.textScale = textScale <= 0f ? 1f : textScale;
 
         fillPaint.setStyle(Paint.Style.FILL);
         edgePaint.setStyle(Paint.Style.STROKE);
@@ -320,10 +327,10 @@ public class FallShapeView extends View {
         float textW = w * ("bubble".equals(shape) ? 0.72f
                 : "flower".equals(shape) ? 0.66f : 0.62f);
         float maxH = h * 0.62f;
-        float mainSp = mainTextSp(fallSize);
+        float mainSp = mainTextSp(fallSize) * textScale;
         StaticLayout mainLayout = null;
         StaticLayout subLayout = null;
-        while (mainSp >= minMainTextSp(fallSize)) {
+        while (mainSp >= minMainTextSp(fallSize) * textScale) {
             mainPaint.setTextSize(sp(mainSp));
             subPaint.setTextSize(sp(mainSp - 2f));
             mainLayout = layout(main, mainPaint, (int) textW);

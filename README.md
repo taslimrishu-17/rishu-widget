@@ -6,7 +6,7 @@ interval (or at scheduled times), so study keeps catching his eye while he
 uses the phone. Ayaz changes `content.json` in this repo and the widget
 updates itself — **no app update needed**.
 
-- App: `com.taslim.rishuwidget`, v1.9, native Java, minSdk 24 / targetSdk 34
+- App: `com.taslim.rishuwidget`, v1.10, native Java, minSdk 24 / targetSdk 34
 - Content: `content.json` in this repo, served by GitHub Pages
   (`https://taslimrishu-17.github.io/rishu-widget/content.json`),
   raw GitHub URL as fallback, last cached copy offline
@@ -54,7 +54,14 @@ ignored.
   "fallStyle": "mix",
   "fallMaxCards": 1,
   "fallSize": "small",
-  "fallShape": "mix"
+  "fallShape": "mix",
+  "fallAlpha": 0.9,
+  "fallDurationSeconds": 8,
+  "fallLane": "random",
+  "fallTextSize": "medium",
+  "widgetSymbolAlpha": 0.75,
+  "rotationEnabled": true,
+  "quietHours": ""
 }
 ```
 
@@ -73,6 +80,13 @@ ignored.
 | `fallMaxCards` | `1` / `2` (default 1) | cards at once; 2 = sometimes a second, staggered |
 | `fallSize` | `"tiny"` / `"small"` (default) / `"medium"` | falling-item size (small ≈ 98-114dp wide, tiny ≈ 80-88dp, medium ≈ 148-170dp) |
 | `fallShape` | `"mix"` (default) / `"leaf"` / `"bubble"` / `"petal"` / `"flower"` | falling-item shape; mix = a different shape each time |
+| `fallAlpha` | 0.3-1.0 (default 0.9) | falling-shape transparency |
+| `fallDurationSeconds` | 4-15 (default 8) | fall speed; longer = slower |
+| `fallLane` | `"random"` (default) / `"left"` / `"center"` / `"right"` | where it falls |
+| `fallTextSize` | `"small"` / `"medium"` (default) / `"large"` | falling-item text scale |
+| `widgetSymbolAlpha` | 0.3-1.0 (default 0.75) | widget corner-symbol transparency |
+| `rotationEnabled` | `true` (default) / `false` | widget card auto-rotation on/off (manual ‹ › still works) |
+| `quietHours` | `"23:00-06:00"` or `""` (default off) | no falling cards and no rotation change in this range |
 
 If Rishú ever changes a setting manually in the app, that becomes a
 local override for **that one setting only** (the app shows
@@ -200,8 +214,13 @@ refuse to install them over the old version.
 Permissions: `INTERNET`, `RECEIVE_BOOT_COMPLETED`,
 `REQUEST_INSTALL_PACKAGES` (auto-update install screen),
 `SYSTEM_ALERT_WINDOW` (falling cards), `FOREGROUND_SERVICE` +
-`FOREGROUND_SERVICE_SPECIAL_USE` and `POST_NOTIFICATIONS`
-(falling-card service notice). Rotation and
+`FOREGROUND_SERVICE_SPECIAL_USE`, `POST_NOTIFICATIONS`
+(falling-card service notice) and
+`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (Samsung must not kill the
+falling-card service). The app's 🔐 অনুমতি checklist shows each
+one-time permission with ✓/বাকি and a button to its settings screen:
+overlay, notification, unknown-app install (auto-update), battery
+unrestricted, plus widget placement. Rotation and
 refetch use inexact alarms (`setAndAllowWhileIdle`) — no exact-alarm
 permission, so a change may land a few minutes late while the phone sleeps.
 
@@ -213,11 +232,10 @@ shape each time) — with short study text inside it drops simply
 from the top of the screen down every `fallIntervalSeconds`
 (default 60), swaying/fluttering in rotating styles (bubble sway,
 bounce, leaf flutter, parachute) — 1 at a time, sometimes 2 when
-`fallMaxCards` is 2, never a constant rain. Tapping the item tosses
-it upward once; gravity brings it back down and it keeps falling
-out (re-tappable, 30-second lifetime cap). The overlay window is
-only as big as the item, so all other taps go to the app
-underneath. It pauses with the screen off/locked and inside
+`fallMaxCards` is 2, never a constant rain. The item does not react
+to tap at all: the overlay is touch-through
+(`FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE`), so every tap goes to
+the app underneath and works normally while the item falls past. It pauses with the screen off/locked and inside
 Rishú Widget itself.
 
 Needs the one-time "draw over other apps" permission (the app shows a
