@@ -6,14 +6,15 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="2dp"
-    android:paddingBottom="2dp">
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp">
 
     <TextView
         android:id="@+id/scroll_main"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:lineSpacingMultiplier="1.18"
+        android:includeFontPadding="true"
+        android:lineSpacingMultiplier="1.12"
         android:shadowColor="#99000000"
         android:shadowDy="1"
         android:shadowRadius="4"
@@ -25,7 +26,8 @@
         android:id="@+id/scroll_sub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:lineSpacingMultiplier="1.25"
+        android:includeFontPadding="true"
+        android:lineSpacingMultiplier="1.18"
         android:shadowColor="#99000000"
         android:shadowDy="1"
         android:shadowRadius="3"

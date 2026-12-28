@@ -1,215 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Liquid-glass panel: background drawable is swapped at runtime for
-     the chosen opacity (glass_0 = fully transparent, text only).
-     Main study text is dominant; controls are small symbols tucked
-     into the bottom corner (‹ ✗ ⇋ ✓ ... ›), no long text buttons. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Study text fills the WHOLE widget. No header/footer/label rows.
+     Controls are tiny transparent symbols overlaid in the bottom-end
+     corner on top of the text (text runs underneath them); they take
+     no layout space. Long text scrolls in the ListView beneath. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/glass_50"
-    android:orientation="vertical"
-    android:paddingLeft="18dp"
-    android:paddingTop="14dp"
-    android:paddingRight="18dp"
-    android:paddingBottom="12dp">
+    android:background="@drawable/glass_50">
 
-    <LinearLayout
-        android:id="@+id/widget_header"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/widget_label"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:shadowColor="#99000000"
-            android:shadowDy="1"
-            android:shadowRadius="3"
-            android:text="Vocabulary"
-            android:textColor="#E8B06D"
-            android:textSize="11sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/widget_pos"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:shadowColor="#99000000"
-            android:shadowDy="1"
-            android:shadowRadius="3"
-            android:text="১/৮"
-            android:textColor="#BFFFFFFF"
-            android:textSize="10.5sp" />
-
-        <TextView
-            android:id="@+id/widget_refresh"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="refresh"
-            android:paddingLeft="14dp"
-            android:paddingRight="2dp"
-            android:shadowColor="#99000000"
-            android:shadowDy="1"
-            android:shadowRadius="3"
-            android:text="⟳"
-            android:textColor="#D9FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/widget_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:shadowColor="#99000000"
-        android:shadowDy="1"
-        android:shadowRadius="3"
-        android:text=""
-        android:textColor="#8FCBF2"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    <!-- Scrollable study text: long cards scroll inside the widget
-         (ListView + CardScrollService). Header, MCQ options and the
-         symbol controls below stay fixed. -->
     <ListView
         android:id="@+id/widget_scroll"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="6dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:cacheColorHint="@android:color/transparent"
         android:choiceMode="none"
+        android:clipToPadding="false"
         android:divider="@android:color/transparent"
         android:dividerHeight="0dp"
-        android:fadingEdge="vertical"
-        android:fadingEdgeLength="18dp"
         android:overScrollMode="ifContentScrolls"
+        android:paddingLeft="14dp"
+        android:paddingTop="7dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="30dp"
+        android:requiresFadingEdge="none"
         android:scrollbarStyle="insideOverlay"
         android:scrollbars="vertical" />
 
     <TextView
         android:id="@+id/widget_scroll_empty"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:gravity="center"
         android:text=""
         android:visibility="gone" />
 
+    <!-- MCQ options: compact overlay row, only for MCQ cards. -->
     <LinearLayout
         android:id="@+id/widget_options"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:orientation="vertical"
+        android:layout_gravity="bottom"
+        android:layout_marginLeft="10dp"
+        android:layout_marginRight="10dp"
+        android:layout_marginBottom="30dp"
+        android:orientation="horizontal"
         android:visibility="gone">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+        <TextView
+            android:id="@+id/widget_opt0"
+            style="@style/WidgetOption"
+            android:layout_marginEnd="4dp"
+            android:text="A" />
 
-            <TextView
-                android:id="@+id/widget_opt0"
-                style="@style/WidgetOption"
-                android:layout_marginEnd="6dp"
-                android:text="A" />
+        <TextView
+            android:id="@+id/widget_opt1"
+            style="@style/WidgetOption"
+            android:layout_marginEnd="4dp"
+            android:text="B" />
 
-            <TextView
-                android:id="@+id/widget_opt1"
-                style="@style/WidgetOption"
-                android:text="B" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/widget_opt2"
+            style="@style/WidgetOption"
+            android:layout_marginEnd="4dp"
+            android:text="C" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/widget_opt2"
-                style="@style/WidgetOption"
-                android:layout_marginEnd="6dp"
-                android:text="C" />
-
-            <TextView
-                android:id="@+id/widget_opt3"
-                style="@style/WidgetOption"
-                android:text="D" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/widget_opt3"
+            style="@style/WidgetOption"
+            android:text="D" />
     </LinearLayout>
 
-    <!-- Small symbol controls in the corner; main text stays big. -->
+    <!-- Tiny transparent symbol overlay, bottom-end corner. -->
     <LinearLayout
         android:id="@+id/widget_controls"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_gravity="bottom|end"
+        android:orientation="horizontal"
+        android:paddingRight="4dp"
+        android:paddingBottom="1dp">
 
         <TextView
             android:id="@+id/widget_prev"
-            style="@style/WidgetButton"
+            style="@style/WidgetSymbol"
             android:contentDescription="আগের কার্ড"
             android:text="‹" />
 
         <TextView
             android:id="@+id/widget_dontknow"
-            style="@style/WidgetButton"
-            android:layout_marginStart="6dp"
-            android:background="@drawable/btn_dont"
+            style="@style/WidgetSymbol"
             android:contentDescription="জানি না"
             android:text="✗"
-            android:textColor="#FFFF9D94" />
+            android:textColor="#B3FF9D94" />
 
         <TextView
             android:id="@+id/widget_flip"
-            style="@style/WidgetButton"
-            android:layout_marginStart="6dp"
+            style="@style/WidgetSymbol"
             android:contentDescription="উল্টাও"
             android:text="⇋" />
 
         <TextView
             android:id="@+id/widget_know"
-            style="@style/WidgetButton"
-            android:layout_marginStart="6dp"
-            android:background="@drawable/btn_know"
+            style="@style/WidgetSymbol"
             android:contentDescription="জানি"
             android:text="✓"
-            android:textColor="#FF7FE0A8" />
-
-        <TextView
-            android:id="@+id/widget_footer"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:gravity="end"
-            android:maxLines="1"
-            android:shadowColor="#99000000"
-            android:shadowDy="1"
-            android:shadowRadius="3"
-            android:text=""
-            android:textColor="#99FFFFFF"
-            android:textSize="10.5sp" />
+            android:textColor="#B37FE0A8" />
 
         <TextView
             android:id="@+id/widget_next"
-            style="@style/WidgetButton"
-            android:layout_marginStart="6dp"
+            style="@style/WidgetSymbol"
             android:contentDescription="পরের কার্ড"
             android:text="›" />
     </LinearLayout>
-</LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_refresh"
+        style="@style/WidgetSymbol"
+        android:layout_gravity="top|end"
+        android:contentDescription="refresh"
+        android:paddingRight="10dp"
+        android:text="⟳" />
+</FrameLayout>

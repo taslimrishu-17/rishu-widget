@@ -66,36 +66,44 @@ public class CardScrollService extends RemoteViewsService {
             mainColor = black ? 0xFF141414 : Color.WHITE;
             softColor = black ? 0xB3141414 : 0xD9FFFFFF;
             String size = ContentStore.textSize(context);
-            mainSp = "S".equals(size) ? 22f : "L".equals(size) ? 36f : 30f;
-            subSp = "S".equals(size) ? 13f : "L".equals(size) ? 17f : 15f;
-            if (item.isMcq()) mainSp = Math.min(mainSp, 23f);
+            float scale = "S".equals(size) ? 0.85f
+                    : "L".equals(size) ? 1.15f : 1f;
 
-            // Actual size of this widget instance (dp). Portrait uses
-            // min width/height; fall back to the 4x3 default.
+            // Actual size of this widget instance (dp). Launchers
+            // report min/max per orientation and Samsung may report
+            // the declared minHeight instead of the placed height,
+            // so take the SMALLER reported value: underestimating
+            // only shrinks the font, overestimating clips the text
+            // (the v1.2 bug: ~90dp tall, only a slice visible).
             int widthDp = 250;
-            int heightDp = 170;
+            int heightDp = 110;
             if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
                 Bundle options = AppWidgetManager.getInstance(context)
                         .getAppWidgetOptions(widgetId);
                 if (options != null) {
-                    int w = options.getInt(
-                            AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-                    int h = options.getInt(
-                            AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
-                    if (w > 0) widthDp = w;
-                    if (h > 0) heightDp = h;
+                    widthDp = smallerPositive(options,
+                            AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,
+                            AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH,
+                            widthDp);
+                    heightDp = smallerPositive(options,
+                            AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,
+                            AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,
+                            heightDp);
                 }
             }
-            if (heightDp < 140) {           // shrunk widget: keep readable
-                mainSp = Math.min(mainSp, 21f);
-                subSp = Math.min(subSp, 13.5f);
-            }
+            mainSp = mainSpFor(heightDp, scale, item.isMcq());
+            subSp = subSpFor(heightDp, scale);
 
             // Chunk so each block is only a few lines tall and always
             // shorter than the visible scroll area.
             int mainMax = chunkChars(widthDp, heightDp, mainSp);
             int subMax = chunkChars(widthDp, heightDp, subSp);
-            blocks = TextSplit.blocks(item.mainText(flipped),
+            String main = item.mainText(flipped);
+            String infoTitle = item.infoTitle();
+            if (!infoTitle.isEmpty() && !main.equals(infoTitle)) {
+                main = infoTitle + "\n" + main;
+            }
+            blocks = TextSplit.blocks(main,
                     item.subTextWithAnswer(flipped, answered),
                     mainMax, subMax);
         }
@@ -105,13 +113,55 @@ public class CardScrollService extends RemoteViewsService {
          * size (avg glyph ~0.52em), times a target line count that
          * fits well inside the widget height.
          */
+        static int smallerPositive(Bundle options, String a, String b,
+                int fallback) {
+            int va = options.getInt(a, 0);
+            int vb = options.getInt(b, 0);
+            if (va > 0 && vb > 0) return Math.min(va, vb);
+            if (va > 0) return va;
+            if (vb > 0) return vb;
+            return fallback;
+        }
+
+        /**
+         * Main font by widget height: a slim strip gets small text
+         * so 1-2 FULL lines fit; a tall widget gets the big text.
+         * textSize setting scales it, but never past the height cap
+         * by more than 10%, so it can never clip.
+         */
+        static float mainSpFor(int heightDp, float scale, boolean mcq) {
+            float cap = heightDp <= 80 ? 17f
+                    : heightDp <= 100 ? 19f
+                    : heightDp <= 120 ? 21f
+                    : heightDp <= 140 ? 23f
+                    : heightDp <= 170 ? 26f
+                    : heightDp <= 220 ? 28f : 30f;
+            float sp = Math.min(cap * scale, cap * 1.10f);
+            if (mcq) sp = Math.min(sp, heightDp <= 140 ? 18f : 21f);
+            return Math.max(13f, sp);
+        }
+
+        static float subSpFor(int heightDp, float scale) {
+            float cap = heightDp <= 100 ? 11.5f
+                    : heightDp <= 140 ? 13f
+                    : heightDp <= 200 ? 14f : 15f;
+            return Math.max(10.5f,
+                    Math.min(cap * scale, cap * 1.10f));
+        }
+
+        /** Chrome (header+controls+padding) height estimate, dp. */
+        static int chromeDp(int heightDp) {
+            return 18;   // overlay symbols take no layout space
+        }
+
         static int chunkChars(int widthDp, int heightDp, float sp) {
             double charsPerLine = Math.max(6,
-                    (widthDp - 36) / (0.52 * sp));
-            double lineDp = sp * 1.25;
-            int lines = (int) Math.max(2,
-                    Math.min(6, (heightDp * 0.55) / lineDp));
-            return Math.max(24, (int) (charsPerLine * lines));
+                    (widthDp - 28) / (0.52 * sp));
+            double lineDp = sp * 1.30;   // incl. font padding
+            int textArea = Math.max(24, heightDp - chromeDp(heightDp));
+            int lines = (int) Math.max(1,
+                    Math.min(6, textArea / lineDp));
+            return Math.max(16, (int) (charsPerLine * lines));
         }
 
         @Override

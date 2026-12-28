@@ -21,7 +21,7 @@ import android.widget.RemoteViews;
  * tap, ✗ জানি না / ✓ জানি, ‹ › prev/next, ⟳ refresh — the main study
  * text stays big and scrolls inside the widget when long.
  * Tapping the card text opens the app; the widget is resizable
- * to the user's chosen size (default 4x3, never full-screen).
+ * to the user's chosen size (default slim 4x2, never full-screen).
  */
 public class WidgetProvider extends AppWidgetProvider {
 
@@ -152,22 +152,27 @@ public class WidgetProvider extends AppWidgetProvider {
         int softColor = black ? 0xB3141414 : 0xD9FFFFFF;
         int faintColor = black ? 0x99141414 : 0xBFFFFFFF;
         int accent = ContentStore.accentColor(context);
-        // Actual size of this instance: layout adapts when the user
-        // resizes the widget smaller or larger than the 4x3 default.
+        // Actual size of this instance. Take the SMALLER reported
+        // min/max value (see CardScrollService): overestimating the
+        // height clips the study text, underestimating only makes
+        // the chrome/font a little smaller.
         int widthDp = 250;
-        int heightDp = 170;
+        int heightDp = 110;
         Bundle options = AppWidgetManager.getInstance(context)
                 .getAppWidgetOptions(appWidgetId);
         if (options != null) {
-            int w = options.getInt(
-                    AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-            int h = options.getInt(
-                    AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
-            if (w > 0) widthDp = w;
-            if (h > 0) heightDp = h;
+            widthDp = smallerPositive(options,
+                    AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,
+                    AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, widthDp);
+            heightDp = smallerPositive(options,
+                    AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,
+                    AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, heightDp);
         }
-        boolean compact = heightDp < 150;
-        boolean strip = heightDp < 100;
+        boolean compact = heightDp < 170;
+        boolean strip = heightDp < 120;
+        boolean tiny = heightDp < 90;
+        float density = context.getResources()
+                .getDisplayMetrics().density;
 
         RemoteViews views = new RemoteViews(
                 context.getPackageName(), R.layout.widget_layout);
@@ -178,20 +183,10 @@ public class WidgetProvider extends AppWidgetProvider {
                 : opacity <= 50 ? R.drawable.glass_50 : R.drawable.glass_75;
         views.setInt(R.id.widget_root, "setBackgroundResource", panel);
 
-        int know = ContentStore.knowState(context, item.id);
-        String label = item.label()
-                + (know == ContentStore.KNOW ? "  ·  ✓"
-                : know == ContentStore.DONT_KNOW ? "  ·  ✗" : "");
-        views.setTextViewText(R.id.widget_label, label);
-        views.setTextColor(R.id.widget_label, 0xFFE8B06D);
-        views.setTextViewText(R.id.widget_pos,
-                Bn.num(now.result.displayPos) + "/" + Bn.num(now.result.displayTotal));
-        views.setTextColor(R.id.widget_pos, faintColor);
-        views.setTextColor(R.id.widget_refresh, softColor);
-
-        String infoTitle = item.infoTitle();
-        views.setTextViewText(R.id.widget_title, infoTitle);
-        views.setTextColor(R.id.widget_title, accent);
+        // No chrome rows: study text fills the whole widget,
+        // tiny transparent symbols overlay the bottom-end corner.
+        views.setTextColor(R.id.widget_refresh,
+                black ? 0x80141414 : 0x80FFFFFF);
 
         // Scrollable study text (long cards scroll in-widget).
         Intent scrollIntent = new Intent(context, CardScrollService.class);
@@ -200,28 +195,27 @@ public class WidgetProvider extends AppWidgetProvider {
                 scrollIntent.toUri(Intent.URI_INTENT_SCHEME)));
         views.setRemoteAdapter(R.id.widget_scroll, scrollIntent);
         views.setEmptyView(R.id.widget_scroll, R.id.widget_scroll_empty);
+        // Bottom padding inside the scroll area so the last line
+        // can scroll clear of the overlay symbols (and MCQ row).
+        views.setViewPadding(R.id.widget_scroll,
+                dp(density, 14), dp(density, 7), dp(density, 14),
+                dp(density, item.isMcq() ? 76 : 30));
 
-        // Size-aware chrome: shrunk widgets keep text + symbols,
-        // secondary elements hide instead of clipping the buttons.
-        views.setViewVisibility(R.id.widget_header,
-                strip ? View.GONE : View.VISIBLE);
-        views.setViewVisibility(R.id.widget_title,
-                strip || compact || infoTitle.isEmpty()
-                        ? View.GONE : View.VISIBLE);
-        views.setViewVisibility(R.id.widget_pos,
-                compact ? View.GONE : View.VISIBLE);
-        views.setViewVisibility(R.id.widget_footer,
-                compact ? View.GONE : View.VISIBLE);
-        if (compact) {
-            views.setViewPadding(R.id.widget_root, 12, 8, 12, 8);
-        }
-        if (widthDp < 180) {
-            views.setViewVisibility(R.id.widget_pos, View.GONE);
+        float btnSp = tiny ? 11.5f : strip ? 12.5f : 13f;
+        int btnPadH = dp(density, 7);
+        int btnPadV = dp(density, 4);
+        int[] btnIds = {R.id.widget_prev, R.id.widget_dontknow,
+                R.id.widget_flip, R.id.widget_know, R.id.widget_next,
+                R.id.widget_refresh};
+        for (int id : btnIds) {
+            views.setTextViewTextSize(id,
+                    TypedValue.COMPLEX_UNIT_SP, btnSp);
+            views.setViewPadding(id, btnPadH, btnPadV, btnPadH, btnPadV);
         }
 
-        // MCQ options (2x2), tappable, instant green/red feedback.
+        // MCQ options: compact overlay row, tappable, green/red.
         views.setViewVisibility(R.id.widget_options,
-                item.isMcq() && !strip ? View.VISIBLE : View.GONE);
+                item.isMcq() ? View.VISIBLE : View.GONE);
         if (item.isMcq()) {
             for (int i = 0; i < OPTION_IDS.length; i++) {
                 if (i < item.options.size()) {
@@ -233,11 +227,12 @@ public class WidgetProvider extends AppWidgetProvider {
                     else if (answered == i) bg = R.drawable.option_wrong;
                     views.setInt(OPTION_IDS[i], "setBackgroundResource", bg);
                     views.setTextColor(OPTION_IDS[i], Color.WHITE);
-                    if (compact) {
-                        views.setTextViewTextSize(OPTION_IDS[i],
-                                TypedValue.COMPLEX_UNIT_SP, 12.5f);
-                        views.setViewPadding(OPTION_IDS[i], 6, 5, 6, 5);
-                    }
+                    views.setTextViewTextSize(OPTION_IDS[i],
+                            TypedValue.COMPLEX_UNIT_SP,
+                            strip ? 10.5f : 11.5f);
+                    views.setViewPadding(OPTION_IDS[i], dp(density, 4),
+                            dp(density, 4), dp(density, 4),
+                            dp(density, 4));
                     Intent answer = new Intent(context, WidgetProvider.class);
                     answer.setAction(ACTION_ANSWER);
                     answer.putExtra(EXTRA_CHOICE, i);
@@ -254,30 +249,27 @@ public class WidgetProvider extends AppWidgetProvider {
         views.setViewVisibility(R.id.widget_flip,
                 item.isFlippable() ? View.VISIBLE : View.GONE);
         views.setTextViewText(R.id.widget_flip, "⇋");
-        views.setTextColor(R.id.widget_flip, accent);
+        views.setTextColor(R.id.widget_flip,
+                (accent & 0x00FFFFFF) | 0x99000000);
         views.setTextViewText(R.id.widget_know, "✓");
-        views.setTextColor(R.id.widget_know, 0xFF7FE0A8);
+        views.setTextColor(R.id.widget_know, 0xB37FE0A8);
         views.setContentDescription(R.id.widget_know, "জানি");
         views.setTextViewText(R.id.widget_dontknow, "✗");
-        views.setTextColor(R.id.widget_dontknow, 0xFFFF9D94);
+        views.setTextColor(R.id.widget_dontknow, 0xB3FF9D94);
         views.setContentDescription(R.id.widget_dontknow, "জানি না");
         views.setContentDescription(R.id.widget_flip, flipped ? "সামনে" : "উল্টাও");
         views.setContentDescription(R.id.widget_prev, "আগের কার্ড");
         views.setContentDescription(R.id.widget_next, "পরের কার্ড");
         views.setContentDescription(R.id.widget_refresh, "refresh");
-        views.setTextColor(R.id.widget_prev, softColor);
-        views.setTextColor(R.id.widget_next, softColor);
-
-        views.setTextViewText(R.id.widget_footer,
-                "পরেরটা " + Bn.time(now.result.nextChangeMs));
-        views.setTextColor(R.id.widget_footer, faintColor);
+        views.setTextColor(R.id.widget_prev,
+                black ? 0x80141414 : 0x99FFFFFF);
+        views.setTextColor(R.id.widget_next,
+                black ? 0x80141414 : 0x99FFFFFF);
 
         Intent open = new Intent(context, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent openPi = PendingIntent.getActivity(context, 10, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        views.setOnClickPendingIntent(R.id.widget_label, openPi);
-        views.setOnClickPendingIntent(R.id.widget_title, openPi);
         // Tap on scroll text opens the app; drag scrolls (template +
         // fill-in intents from CardScrollService).
         views.setPendingIntentTemplate(R.id.widget_scroll, openPi);
@@ -295,6 +287,20 @@ public class WidgetProvider extends AppWidgetProvider {
         views.setOnClickPendingIntent(R.id.widget_dontknow,
                 broadcastPi(context, ACTION_DONTKNOW, 16));
         return views;
+    }
+
+    private static int smallerPositive(Bundle options, String a,
+            String b, int fallback) {
+        int va = options.getInt(a, 0);
+        int vb = options.getInt(b, 0);
+        if (va > 0 && vb > 0) return Math.min(va, vb);
+        if (va > 0) return va;
+        if (vb > 0) return vb;
+        return fallback;
+    }
+
+    private static int dp(float density, int dp) {
+        return Math.round(dp * density);
     }
 
     private static PendingIntent broadcastPi(Context context, String action, int code) {

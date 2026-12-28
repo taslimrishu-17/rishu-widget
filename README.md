@@ -6,7 +6,7 @@ interval (or at scheduled times), so study keeps catching his eye while he
 uses the phone. Ayaz changes `content.json` in this repo and the widget
 updates itself — **no app update needed**.
 
-- App: `com.taslim.rishuwidget`, v1.2, native Java, minSdk 24 / targetSdk 34
+- App: `com.taslim.rishuwidget`, v1.3, native Java, minSdk 24 / targetSdk 34
 - Content: `content.json` in this repo, served by GitHub Pages
   (`https://taslimrishu-17.github.io/rishu-widget/content.json`),
   raw GitHub URL as fallback, last cached copy offline
@@ -148,23 +148,27 @@ Accent colour presets, text colour (সাদা/কালো) and text size (�
 are also in the app under "Widget-এর চেহারা".
 
 Add it: home screen long-press → **Widgets** → **Rishú Widget** → place it.
-Default size is a modest **4×3 cells** — it never takes the full screen by
+Default size is a slim **4×2 strip** — it never takes the full screen by
 itself. **Resize it freely** (long-press the placed widget, drag the
-handles): shrink to about 2×2 cells or grow as large as he likes, wider
-or taller; the layout adapts — secondary labels hide at small heights so
-the text and symbol buttons never clip, and the text area grows with the
-widget. MCQ cards are most comfortable at 4×3 or taller.
+handles): shrink down to about 110×70dp or grow as large as he likes,
+wider or taller; the layout and font size adapt to the height — at slim
+heights the chrome shrinks/hides and the main text gets smaller so 1-2
+full lines always fit and scroll for more, never clipped. MCQ cards are
+most comfortable taller.
 
 **Long cards scroll inside the widget.** If a card's text is long
 (vocab meaning/example, flashcard back, info body, even a long MCQ
 question or its explanation), drag on the text to scroll it within the
-widget; the header, MCQ options and symbol controls stay fixed, and
+widget; there are no header/footer/label rows — the study text fills
+the whole widget, with only tiny transparent symbols overlaid in the
+bottom corner on top of the text (MCQ options are a compact overlay
+row), and
 scrolling resets to the top when the card changes. Nothing is truncated
 with "…" — in the widget, the app, or the web page. Ayaz can safely put
 long paragraphs in `content.json`.
 
-In-widget actions are small symbols tucked in the bottom corner so the
-main study text stays big: ⇋ flip, MCQ option tap, ✗ জানি না / ✓ জানি,
+In-widget actions are tiny transparent symbols overlaid in the bottom
+corner, taking no layout space: ⇋ flip, MCQ option tap, ✗ জানি না / ✓ জানি,
 ‹ › prev/next, ⟳ refresh; tapping the card text opens the app. The
 same symbol style is used in the app and on the web page.
 

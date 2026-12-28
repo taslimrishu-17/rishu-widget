@@ -1,19 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Default size is a modest 4x3 cells (250x170dp) — never the full
-     screen. The user can resize freely: shrink to about 2x2 cells
-     (110x110dp) or grow large; layout adapts to the chosen size. -->
+<!-- Default size is a slim 4x2 strip (250x110dp) — never a big
+     block or the full screen. The user can shrink it to about
+     110x70dp or grow it large; layout and font adapt to the
+     chosen size so study text never clips. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
     android:initialLayout="@layout/widget_layout"
     android:maxResizeHeight="760dp"
     android:maxResizeWidth="560dp"
-    android:minHeight="170dp"
-    android:minResizeHeight="110dp"
+    android:minHeight="110dp"
+    android:minResizeHeight="70dp"
     android:minResizeWidth="110dp"
     android:minWidth="250dp"
     android:previewLayout="@layout/widget_layout"
     android:resizeMode="horizontal|vertical"
-    android:targetCellHeight="3"
+    android:targetCellHeight="2"
     android:targetCellWidth="4"
     android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen" />
