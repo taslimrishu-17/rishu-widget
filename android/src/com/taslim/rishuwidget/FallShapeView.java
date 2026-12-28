@@ -20,6 +20,7 @@ import android.view.View;
 public class FallShapeView extends View {
 
     private final String shape;
+    private final String fallSize;
     private final String main;
     private final String sub;
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -28,9 +29,11 @@ public class FallShapeView extends View {
     private final TextPaint mainPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
     private final TextPaint subPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
 
-    public FallShapeView(Context ctx, String shape, String main, String sub) {
+    public FallShapeView(Context ctx, String shape, String fallSize,
+            String main, String sub) {
         super(ctx);
         this.shape = shape;
+        this.fallSize = fallSize == null ? "small" : fallSize;
         this.main = main == null ? "" : main;
         this.sub = sub == null ? "" : sub;
 
@@ -64,16 +67,36 @@ public class FallShapeView extends View {
         subPaint.setShadowLayer(dp(2), 0, dp(1), 0xAA000000);
     }
 
-    /** Suggested size in dp for a shape at a fallSize setting. */
+    /**
+     * Suggested size in dp for a shape at a fallSize setting.
+     * small (default) is much smaller than before; medium is the old
+     * small; tiny is ~80dp wide.
+     */
     public static int[] sizeDp(String shape, String fallSize) {
+        boolean tiny = "tiny".equals(fallSize);
         boolean medium = "medium".equals(fallSize);
         if ("leaf".equals(shape) || "petal".equals(shape)) {
-            return medium ? new int[]{170, 205} : new int[]{148, 182};
+            if (tiny) return new int[]{80, 100};
+            return medium ? new int[]{148, 182} : new int[]{98, 122};
         }
         if ("bubble".equals(shape)) {
-            return medium ? new int[]{188, 188} : new int[]{164, 164};
+            if (tiny) return new int[]{84, 84};
+            return medium ? new int[]{164, 164} : new int[]{108, 108};
         }
-        return medium ? new int[]{196, 168} : new int[]{170, 146}; // blob
+        if (tiny) return new int[]{88, 76};
+        return medium ? new int[]{170, 146} : new int[]{114, 98}; // blob
+    }
+
+    /** Main-text start size in sp for a fallSize (auto-shrinks to fit). */
+    public static float mainTextSp(String fallSize) {
+        if ("tiny".equals(fallSize)) return 11.5f;
+        return "medium".equals(fallSize) ? 15f : 13f;
+    }
+
+    /** Smallest main-text size in sp the auto-shrink may reach. */
+    public static float minMainTextSp(String fallSize) {
+        if ("tiny".equals(fallSize)) return 8.5f;
+        return "medium".equals(fallSize) ? 10.5f : 9.5f;
     }
 
     private Path shapePath(float w, float h) {
@@ -163,10 +186,10 @@ public class FallShapeView extends View {
         float textW = w * ("bubble".equals(shape) ? 0.72f
                 : "blob".equals(shape) ? 0.70f : 0.64f);
         float maxH = h * 0.62f;
-        float mainSp = 15f;
+        float mainSp = mainTextSp(fallSize);
         StaticLayout mainLayout = null;
         StaticLayout subLayout = null;
-        while (mainSp >= 10.5f) {
+        while (mainSp >= minMainTextSp(fallSize)) {
             mainPaint.setTextSize(sp(mainSp));
             subPaint.setTextSize(sp(mainSp - 2f));
             mainLayout = layout(main, mainPaint, (int) textW);
@@ -175,7 +198,7 @@ public class FallShapeView extends View {
             int total = mainLayout.getHeight()
                     + (subLayout == null ? 0 : subLayout.getHeight() + dp(3));
             if (total <= maxH) break;
-            mainSp -= 1f;
+            mainSp -= 0.5f;
         }
         int total = mainLayout.getHeight()
                 + (subLayout == null ? 0 : subLayout.getHeight() + dp(3));

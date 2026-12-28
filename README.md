@@ -71,7 +71,7 @@ ignored.
 | `fallIntervalSeconds` | 20-600 (default 60) | seconds between falling cards |
 | `fallStyle` | `"mix"` / `"bubble"` / `"bounce"` / `"leaf"` / `"parachute"` | falling animation style |
 | `fallMaxCards` | `1` / `2` (default 1) | cards at once; 2 = sometimes a second, staggered |
-| `fallSize` | `"small"` (default) / `"medium"` | falling-item size |
+| `fallSize` | `"tiny"` / `"small"` (default) / `"medium"` | falling-item size (small ≈ 98-114dp wide, tiny ≈ 80-88dp, medium ≈ 148-170dp) |
 | `fallShape` | `"mix"` (default) / `"leaf"` / `"bubble"` / `"petal"` / `"blob"` | falling-item shape; mix = a different shape each time |
 
 If Rishú ever changes a setting manually in the app, that becomes a

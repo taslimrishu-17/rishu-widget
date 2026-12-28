@@ -437,7 +437,7 @@ public class FallService extends Service {
         int[] sizeDp = FallShapeView.sizeDp(shape, fallSize);
         int width = dp(sizeDp[0]);
         int height = dp(sizeDp[1]);
-        final View view = buildShapeView(item, shape);
+        final View view = buildShapeView(item, shape, fallSize);
 
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         int screenW = metrics.widthPixels;
@@ -504,7 +504,8 @@ public class FallService extends Service {
     }
 
     /** Translucent shaped item with short study text inside. */
-    private View buildShapeView(Rotation.Item item, String shape) {
+    private View buildShapeView(Rotation.Item item, String shape,
+            String fallSize) {
         String main;
         String sub = "";
         if ("vocab".equals(item.type)) {
@@ -518,9 +519,10 @@ public class FallService extends Service {
             main = item.title.isEmpty() ? item.body : item.title;
             sub = item.title.isEmpty() ? "" : item.body;
         }
-        return new FallShapeView(this, shape,
-                ContentStore.truncateText(main, 50),
-                ContentStore.truncateText(sub, 50));
+        int maxChars = ContentStore.fallTextMaxChars(fallSize);
+        return new FallShapeView(this, shape, fallSize,
+                ContentStore.truncateText(main, maxChars),
+                ContentStore.truncateText(sub, maxChars));
     }
 
     private int dp(float v) {

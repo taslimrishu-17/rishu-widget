@@ -387,19 +387,31 @@ public final class ContentStore {
     public static String normalizeFallSize(String v) {
         if (v == null) return null;
         v = v.trim().toLowerCase();
+        if (v.equals("tiny") || v.equals("t")) return "tiny";
         if (v.equals("small") || v.equals("s")) return "small";
         if (v.equals("medium") || v.equals("m")) return "medium";
         return null;
     }
 
-    /** Falling-bubble max width in dp for a size (default small). */
+    /** Falling-item max width in dp for a size (default small). */
     public static int fallBubbleMaxWidthDp(String size) {
-        return "medium".equals(normalizeFallSize(size)) ? 300 : 230;
+        String s = normalizeFallSize(size);
+        if ("tiny".equals(s)) return 88;
+        return "medium".equals(s) ? 170 : 114;
     }
 
-    /** Falling-bubble width as a fraction of screen width. */
+    /** Falling-item width as a fraction of screen width. */
     public static float fallBubbleWidthFraction(String size) {
-        return "medium".equals(normalizeFallSize(size)) ? 0.62f : 0.52f;
+        String s = normalizeFallSize(size);
+        if ("tiny".equals(s)) return 0.24f;
+        return "medium".equals(s) ? 0.46f : 0.31f;
+    }
+
+    /** Max chars of falling-item text for a size (default small). */
+    public static int fallTextMaxChars(String size) {
+        String s = normalizeFallSize(size);
+        if ("tiny".equals(s)) return 28;
+        return "medium".equals(s) ? 50 : 36;
     }
 
     /** mix/leaf/bubble/petal/blob falling shape, null when invalid. */
@@ -809,7 +821,7 @@ public final class ContentStore {
         return shape == null ? "mix" : shape;
     }
 
-    /** Falling-bubble size: small (default) or medium. */
+    /** Falling-item size: tiny, small (default) or medium. */
     public static String fallSize(Context ctx) {
         String remote = remoteSettings(ctx).fallSize;
         String size = normalizeFallSize(remote);
