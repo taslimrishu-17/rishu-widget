@@ -1,1 +1,94 @@
-{"intervalMinutes":15,"items":[{"body":"এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।","category":"তথ্য","id":"sample-info","title":"আসসালামু আলাইকুম","type":"info"},{"antonym":"Lazy","category":"Vocabulary","example":"He is diligent in his studies.","id":"sample-vocab-diligent","meaning":"পরিশ্রমী","synonym":"Hardworking","type":"vocab","word":"Diligent"},{"antonym":"Scarce","category":"Vocabulary","example":"The river has abundant water.","id":"sample-vocab-abundant","meaning":"প্রচুর","synonym":"Plentiful","type":"vocab","word":"Abundant"},{"antonym":"Dishonest","category":"Vocabulary","example":"She gave a candid answer.","id":"sample-vocab-candid","meaning":"অকপট, স্পষ্টবাদী","synonym":"Frank","type":"vocab","word":"Candid"},{"back":"সমার্থক শব্দ — একই বা কাছাকাছি অর্থের শব্দ।","category":"Flashcard","front":"Synonym মানে কী?","id":"sample-flash-synonym","type":"flashcard"},{"back":"বিপরীতার্থক শব্দ — উল্টো অর্থের শব্দ।","category":"Flashcard","front":"Antonym মানে কী?","id":"sample-flash-antonym","type":"flashcard"},{"answerIndex":1,"category":"MCQ","explanation":"Joyful মানে খুব আনন্দিত।","id":"sample-mcq-joyful","options":["Sad","Joyful","Tired","Angry"],"question":"Which word means ‘very happy’?","type":"mcq"},{"answerIndex":1,"category":"MCQ","explanation":"Rapid মানে দ্রুত।","id":"sample-mcq-rapid","options":["ধীর","দ্রুত","নরম","ভারী"],"question":"‘Rapid’ শব্দের অর্থ কোনটি?","type":"mcq"}],"version":1}
+{
+  "version": 1,
+  "intervalMinutes": 15,
+  "settings": {
+    "intervalMinutes": 15,
+    "category": "সব",
+    "shuffle": true,
+    "opacity": "medium",
+    "accent": "wallpaper",
+    "textColor": "white",
+    "textSize": "medium"
+  },
+  "items": [
+    {
+      "body": "এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।",
+      "category": "তথ্য",
+      "id": "sample-info",
+      "title": "আসসালামু আলাইকুম",
+      "type": "info"
+    },
+    {
+      "antonym": "Lazy",
+      "category": "Vocabulary",
+      "example": "He is diligent in his studies.",
+      "id": "sample-vocab-diligent",
+      "meaning": "পরিশ্রমী",
+      "synonym": "Hardworking",
+      "type": "vocab",
+      "word": "Diligent"
+    },
+    {
+      "antonym": "Scarce",
+      "category": "Vocabulary",
+      "example": "The river has abundant water.",
+      "id": "sample-vocab-abundant",
+      "meaning": "প্রচুর",
+      "synonym": "Plentiful",
+      "type": "vocab",
+      "word": "Abundant"
+    },
+    {
+      "antonym": "Dishonest",
+      "category": "Vocabulary",
+      "example": "She gave a candid answer.",
+      "id": "sample-vocab-candid",
+      "meaning": "অকপট, স্পষ্টবাদী",
+      "synonym": "Frank",
+      "type": "vocab",
+      "word": "Candid"
+    },
+    {
+      "back": "সমার্থক শব্দ — একই বা কাছাকাছি অর্থের শব্দ।",
+      "category": "Flashcard",
+      "front": "Synonym মানে কী?",
+      "id": "sample-flash-synonym",
+      "type": "flashcard"
+    },
+    {
+      "back": "বিপরীতার্থক শব্দ — উল্টো অর্থের শব্দ।",
+      "category": "Flashcard",
+      "front": "Antonym মানে কী?",
+      "id": "sample-flash-antonym",
+      "type": "flashcard"
+    },
+    {
+      "answerIndex": 1,
+      "category": "MCQ",
+      "explanation": "Joyful মানে খুব আনন্দিত।",
+      "id": "sample-mcq-joyful",
+      "options": [
+        "Sad",
+        "Joyful",
+        "Tired",
+        "Angry"
+      ],
+      "question": "Which word means ‘very happy’?",
+      "type": "mcq"
+    },
+    {
+      "answerIndex": 1,
+      "category": "MCQ",
+      "explanation": "Rapid মানে দ্রুত।",
+      "id": "sample-mcq-rapid",
+      "options": [
+        "ধীর",
+        "দ্রুত",
+        "নরম",
+        "ভারী"
+      ],
+      "question": "‘Rapid’ শব্দের অর্থ কোনটি?",
+      "type": "mcq"
+    }
+  ]
+}

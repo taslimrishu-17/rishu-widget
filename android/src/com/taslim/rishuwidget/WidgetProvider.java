@@ -15,8 +15,9 @@ import android.widget.RemoteViews;
 /**
  * Liquid-glass study widget. Shows the current rotating card
  * (vocab / flashcard / MCQ / info) from the online content.json.
- * In-widget actions: flip, MCQ answer with instant feedback,
- * জানি / জানি না, prev/next, refresh. Tapping the card text opens the app.
+ * In-widget actions are small corner symbols only: ⇋ flip, MCQ option
+ * tap, ✗ জানি না / ✓ জানি, ‹ › prev/next, ⟳ refresh — the main study
+ * text stays big. Tapping the card text opens the app.
  */
 public class WidgetProvider extends AppWidgetProvider {
 
@@ -137,9 +138,9 @@ public class WidgetProvider extends AppWidgetProvider {
         int faintColor = black ? 0x99141414 : 0xBFFFFFFF;
         int accent = ContentStore.accentColor(context);
         String size = ContentStore.textSize(context);
-        float mainSp = "S".equals(size) ? 19f : "L".equals(size) ? 29f : 24f;
-        float subSp = "S".equals(size) ? 12f : "L".equals(size) ? 15.5f : 13.5f;
-        if (item.isMcq()) mainSp = Math.min(mainSp, 20f);
+        float mainSp = "S".equals(size) ? 22f : "L".equals(size) ? 36f : 30f;
+        float subSp = "S".equals(size) ? 13f : "L".equals(size) ? 17f : 15f;
+        if (item.isMcq()) mainSp = Math.min(mainSp, 23f);
 
         RemoteViews views = new RemoteViews(
                 context.getPackageName(), R.layout.widget_layout);
@@ -152,8 +153,8 @@ public class WidgetProvider extends AppWidgetProvider {
 
         int know = ContentStore.knowState(context, item.id);
         String label = item.label()
-                + (know == ContentStore.KNOW ? "  ·  জানি ✓"
-                : know == ContentStore.DONT_KNOW ? "  ·  জানি না" : "");
+                + (know == ContentStore.KNOW ? "  ·  ✓"
+                : know == ContentStore.DONT_KNOW ? "  ·  ✗" : "");
         views.setTextViewText(R.id.widget_label, label);
         views.setTextColor(R.id.widget_label, 0xFFE8B06D);
         views.setTextViewText(R.id.widget_pos,
@@ -214,10 +215,18 @@ public class WidgetProvider extends AppWidgetProvider {
 
         views.setViewVisibility(R.id.widget_flip,
                 item.isFlippable() ? View.VISIBLE : View.GONE);
-        views.setTextViewText(R.id.widget_flip, flipped ? "সামনে ⇋" : "উল্টাও ⇋");
+        views.setTextViewText(R.id.widget_flip, "⇋");
         views.setTextColor(R.id.widget_flip, accent);
+        views.setTextViewText(R.id.widget_know, "✓");
         views.setTextColor(R.id.widget_know, 0xFF7FE0A8);
+        views.setContentDescription(R.id.widget_know, "জানি");
+        views.setTextViewText(R.id.widget_dontknow, "✗");
         views.setTextColor(R.id.widget_dontknow, 0xFFFF9D94);
+        views.setContentDescription(R.id.widget_dontknow, "জানি না");
+        views.setContentDescription(R.id.widget_flip, flipped ? "সামনে" : "উল্টাও");
+        views.setContentDescription(R.id.widget_prev, "আগের কার্ড");
+        views.setContentDescription(R.id.widget_next, "পরের কার্ড");
+        views.setContentDescription(R.id.widget_refresh, "refresh");
         views.setTextColor(R.id.widget_prev, softColor);
         views.setTextColor(R.id.widget_next, softColor);
 

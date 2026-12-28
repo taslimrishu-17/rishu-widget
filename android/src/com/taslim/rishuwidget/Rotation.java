@@ -77,7 +77,7 @@ public final class Rotation {
         /** Secondary text under the main text (may be empty). */
         public String subText(boolean flipped) {
             if ("vocab".equals(type)) {
-                if (!flipped) return "মানে দেখতে উল্টাও ⇋";
+                if (!flipped) return "মানে দেখতে ⇋";
                 StringBuilder b = new StringBuilder();
                 b.append(word);
                 if (!synonym.isEmpty()) b.append("\nSynonym: ").append(synonym);
@@ -86,7 +86,7 @@ public final class Rotation {
                 return b.toString();
             }
             if ("flashcard".equals(type)) {
-                return flipped ? "" : "উত্তর দেখতে উল্টাও ⇋";
+                return flipped ? "" : "উত্তর দেখতে ⇋";
             }
             if ("info".equals(type) && !title.isEmpty() && !body.isEmpty()) {
                 return "";

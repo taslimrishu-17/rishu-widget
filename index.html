@@ -16,17 +16,18 @@
       linear-gradient(140deg, #05070d, #0a1424 55%, #120e08);
   }
   .card {
-    width: min(520px, 100%); border-radius: 28px; padding: 26px 26px 20px;
-    background: rgba(10,20,32,.55); border: 1px solid rgba(143,203,242,.35);
+    width: min(520px, 100%); border-radius: 28px; padding: 28px 28px 20px;
+    background: rgba(10,20,32,var(--panel-alpha,.55));
+    border: 1px solid rgba(143,203,242,.35);
     box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   }
   .top { display: flex; justify-content: space-between; align-items: center; }
-  .label { color: #e8b06d; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
-  .pos { color: rgba(255,255,255,.65); font-size: 12.5px; }
-  .title { color: #8fcbf2; font-weight: 700; margin-top: 14px; font-size: 16px; }
-  .main { font-size: clamp(24px, 6vw, 34px); font-weight: 800; line-height: 1.25; margin-top: 8px; }
-  .sub { color: rgba(255,255,255,.85); margin-top: 10px; line-height: 1.55; white-space: pre-line; }
+  .label { color: #e8b06d; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+  .pos { color: rgba(255,255,255,.6); font-size: 11.5px; }
+  .title { color: var(--accent,#8fcbf2); font-weight: 700; margin-top: 14px; font-size: 15px; }
+  .main { font-size: var(--main-size,clamp(30px, 7vw, 40px)); font-weight: 800; line-height: 1.25; margin-top: 10px; }
+  .sub { color: rgba(255,255,255,.88); font-size: 16.5px; margin-top: 12px; line-height: 1.55; white-space: pre-line; }
   .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
   .opt {
     border: 1px solid rgba(143,203,242,.35); background: rgba(255,255,255,.08);
@@ -39,11 +40,12 @@
   .actions { display: flex; gap: 8px; margin-top: 20px; align-items: center; flex-wrap: wrap; }
   .btn {
     border: 1px solid rgba(143,203,242,.35); background: rgba(255,255,255,.10);
-    color: #fff; border-radius: 999px; padding: 9px 16px; font-size: 14px;
-    font-weight: 700; cursor: pointer;
+    color: #fff; border-radius: 999px; width: 44px; height: 38px; padding: 0;
+    font-size: 17px; font-weight: 700; cursor: pointer;
   }
-  .btn.know { color: #7fe0a8; } .btn.dont { color: #ff9d94; }
-  .btn.flip { color: #8fcbf2; }
+  .btn.know { color: #7fe0a8; background: rgba(127,224,168,.15); border-color: rgba(127,224,168,.4); }
+  .btn.dont { color: #ff9d94; background: rgba(255,157,148,.15); border-color: rgba(255,157,148,.4); }
+  .btn.flip { color: var(--accent,#8fcbf2); }
   .next { margin-left: auto; color: rgba(255,255,255,.6); font-size: 12px; }
   .foot { margin-top: 16px; color: rgba(255,255,255,.45); font-size: 12px; text-align: center; }
 </style>
@@ -57,12 +59,12 @@
     <div class="options" id="options" hidden></div>
     <div class="feedback" id="feedback"></div>
     <div class="actions">
-      <button class="btn" id="prev">‹</button>
-      <button class="btn dont" id="dont">জানি না</button>
-      <button class="btn flip" id="flip" hidden>উল্টাও ⇋</button>
-      <button class="btn know" id="know">জানি ✓</button>
+      <button class="btn" id="prev" aria-label="আগের কার্ড" title="আগের কার্ড">‹</button>
+      <button class="btn dont" id="dont" aria-label="জানি না" title="জানি না">✗</button>
+      <button class="btn flip" id="flip" aria-label="উল্টাও" title="উল্টাও" hidden>⇋</button>
+      <button class="btn know" id="know" aria-label="জানি" title="জানি">✓</button>
       <span class="next" id="next"></span>
-      <button class="btn" id="nextBtn">›</button>
+      <button class="btn" id="nextBtn" aria-label="পরের কার্ড" title="পরের কার্ড">›</button>
     </div>
   </div>
   <div class="foot" style="position:fixed;bottom:14px;left:0;right:0">Rishú Widget — কার্ড নিজে নিজে বদলায়</div>
@@ -86,6 +88,32 @@ const DEFAULT_CONTENT = { intervalMinutes: 15, items: [
 ]};
 
 let content = DEFAULT_CONTENT;
+
+/* Remote settings (content.json "settings", Ayaz-controlled):
+   intervalMinutes, category, shuffle, opacity, accent, textColor, textSize. */
+const settings = () => (content && content.settings) || {};
+function eligibleItems() {
+  const cat = (settings().category || "").trim();
+  if (!cat || cat === "সব" || cat.toLowerCase() === "all") return content.items;
+  const filtered = content.items.filter(it => (it.category || "") === cat);
+  return filtered.length ? filtered : content.items;
+}
+function applySettings() {
+  const st = settings();
+  const accents = { wallpaper:"#8fcbf2", gold:"#e8b06d", mint:"#7fe0c3",
+                    violet:"#b79cff", rose:"#ff9db4" };
+  const opacities = { transparent:0, light:.28, medium:.55, dense:.82,
+                      "0":0, "25":.28, "50":.55, "75":.82 };
+  const sizes = { small:"clamp(24px,6vw,32px)", s:"clamp(24px,6vw,32px)",
+                  medium:"clamp(30px,7vw,40px)", m:"clamp(30px,7vw,40px)",
+                  large:"clamp(36px,8.5vw,48px)", l:"clamp(36px,8.5vw,48px)" };
+  const root = document.documentElement.style;
+  root.setProperty("--accent", accents[(st.accent||"").toLowerCase()] || accents.wallpaper);
+  const alpha = opacities[String(st.opacity ?? "medium").toLowerCase()];
+  root.setProperty("--panel-alpha", alpha === undefined ? .55 : alpha);
+  root.setProperty("--main-size", sizes[String(st.textSize ?? "medium").toLowerCase()] || sizes.medium);
+  document.body.style.color = (st.textColor || "").toLowerCase() === "black" ? "#141414" : "#fff";
+}
 let offset = +(localStorage.getItem("rw_offset") || 0);
 let flippedId = "", answeredId = "", answeredChoice = -1;
 const knowMap = JSON.parse(localStorage.getItem("rw_know") || "{}");
@@ -107,14 +135,14 @@ function mainText(it, flipped) {
 }
 function subText(it, flipped) {
   if (it.type === "vocab") {
-    if (!flipped) return "মানে দেখতে উল্টাও ⇋";
+    if (!flipped) return "মানে দেখতে ⇋";
     let s = it.word || "";
     if (it.synonym) s += "\nSynonym: " + it.synonym;
     if (it.antonym) s += "\nAntonym: " + it.antonym;
     if (it.example) s += "\n" + it.example;
     return s;
   }
-  if (it.type === "flashcard") return flipped ? "" : "উত্তর দেখতে উল্টাও ⇋";
+  if (it.type === "flashcard") return flipped ? "" : "উত্তর দেখতে ⇋";
   return "";
 }
 function parseTime(t) {
@@ -136,7 +164,7 @@ function seededShuffle(arr, seed) {
 /* Same rotation as the app: scheduled times win; otherwise weighted
    pool (জানি না ×3, অজানা ×2, জানি ×1) shuffled per cycle. */
 function current(nowMs) {
-  const items = content.items;
+  const items = eligibleItems();
   const timed = items.map((it, i) => [parseTime(it.time), i]).filter(x => x[0] >= 0)
                      .sort((a, b) => a[0] - b[0]);
   const d = new Date(nowMs);
@@ -156,7 +184,7 @@ function current(nowMs) {
     const shown = ((rank + offset) % timed.length + timed.length) % timed.length;
     return { index: timed[shown][1], pos: shown + 1, total: timed.length, nextChange: next };
   }
-  const interval = Math.max(1, content.intervalMinutes || 15);
+  const interval = Math.max(1, settings().intervalMinutes || content.intervalMinutes || 15);
   const slot = Math.floor(nowMs / 60000 / interval) + offset;
   const pool = [];
   items.forEach((it, i) => {
@@ -165,7 +193,7 @@ function current(nowMs) {
     for (let j = 0; j < w; j++) pool.push(i);
   });
   const cycle = Math.floor(slot / pool.length);
-  seededShuffle(pool, cycle * 2654435761 + items.length);
+  if (settings().shuffle !== false) seededShuffle(pool, cycle * 2654435761 + items.length);
   const index = pool[((slot % pool.length) + pool.length) % pool.length];
   return { index, pos: index + 1, total: items.length,
            nextChange: (Math.floor(nowMs / 60000 / interval) + 1) * interval * 60000 };
@@ -179,13 +207,14 @@ function fmtTime(ms) {
 }
 
 function render() {
+  applySettings();
   const now = current(Date.now());
-  const it = content.items[now.index];
+  const it = eligibleItems()[now.index];
   const id = itemId(it);
   const flippable = it.type === "vocab" || it.type === "flashcard";
   const flipped = flippable && flippedId === id;
   const know = knowMap[id] || 0;
-  $("label").textContent = label(it) + (know === 1 ? "  ·  জানি ✓" : know === -1 ? "  ·  জানি না" : "");
+  $("label").textContent = label(it) + (know === 1 ? "  ·  ✓" : know === -1 ? "  ·  ✗" : "");
   $("pos").textContent = bn(now.pos) + "/" + bn(now.total);
   const showTitle = it.type === "info" && it.title && it.body;
   $("title").hidden = !showTitle;
@@ -194,7 +223,9 @@ function render() {
   $("sub").textContent = subText(it, flipped);
   $("next").textContent = "পরেরটা " + fmtTime(now.nextChange);
   $("flip").hidden = !flippable;
-  $("flip").textContent = flipped ? "সামনে ⇋" : "উল্টাও ⇋";
+  $("flip").textContent = "⇋";
+  $("flip").title = flipped ? "সামনে" : "উল্টাও";
+  $("flip").setAttribute("aria-label", flipped ? "সামনে" : "উল্টাও");
 
   const opts = $("options");
   opts.innerHTML = "";
@@ -242,7 +273,7 @@ $("flip").onclick = () => {
 };
 function currentCard() {
   const now = current(Date.now());
-  const it = content.items[now.index];
+  const it = eligibleItems()[now.index];
   return { it, id: itemId(it) };
 }
 $("know").onclick = () => mark(1);

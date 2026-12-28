@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -20,8 +21,18 @@ import java.util.List;
 /**
  * Rishú Widget — study cards that keep catching the eye.
  * Dark liquid-glass UI matched to his wallpaper (near-black, sky blue,
- * warm gold). Current card with flip / MCQ answering, জানি / জানি না,
- * category sets, progress, rotation + widget appearance settings.
+ * warm gold). Main study text is big; controls are small symbols
+ * (✓ জানি / ✗ জানি না / ⇋ flip). Settings are Ayaz-controlled online
+ * via content.json; manual changes are local overrides with a reset.
+ *
+ * Back button/gesture order (smart-app behaviour, never instant exit
+ * while an internal state is active):
+ *   1. flipped card        -> unflip
+ *   2. answered MCQ        -> clear the shown answer
+ *   3. pinned card         -> unpin (back to rotation)
+ *   4. category filter     -> back to সব
+ *   5. scrolled down       -> scroll to top
+ *   6. otherwise           -> exit
  */
 public class MainActivity extends Activity {
 
@@ -36,6 +47,8 @@ public class MainActivity extends Activity {
     private static final int STROKE = 0x408FCBF2;
 
     private LinearLayout root;
+    private ScrollView scrollView;
+    private Object backCallback; // OnBackInvokedCallback on API 33+
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable ticker = new Runnable() {
         @Override public void run() {
@@ -48,6 +61,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ScrollView scroll = new ScrollView(this);
+        scrollView = scroll;
         GradientDrawable bg = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
                 new int[]{0xFF05070D, 0xFF0A1424, 0xFF120E08, 0xFF05070D});
@@ -58,6 +72,13 @@ public class MainActivity extends Activity {
         root.setPadding(dp(20), dp(30), dp(20), dp(40));
         scroll.addView(root);
         setContentView(scroll);
+        if (savedInstanceState != null) {
+            final int y = savedInstanceState.getInt("scroll_y", 0);
+            if (y > 0) scroll.post(new Runnable() {
+                @Override public void run() { scrollView.scrollTo(0, y); }
+            });
+        }
+        registerPredictiveBack();
         render();
         refreshOnline(false);
     }
@@ -67,6 +88,80 @@ public class MainActivity extends Activity {
         super.onResume();
         render();
         handler.postDelayed(ticker, 20000L);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (scrollView != null) outState.putInt("scroll_y", scrollView.getScrollY());
+    }
+
+    @Override
+    protected void onDestroy() {
+        unregisterPredictiveBack();
+        super.onDestroy();
+    }
+
+    // ---------------- back button / gesture ----------------
+
+    private void registerPredictiveBack() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        android.window.OnBackInvokedCallback callback =
+                new android.window.OnBackInvokedCallback() {
+                    @Override public void onBackInvoked() {
+                        if (!handleBack()) finish();
+                    }
+                };
+        backCallback = callback;
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+    }
+
+    private void unregisterPredictiveBack() {
+        if (Build.VERSION.SDK_INT < 33 || backCallback == null) return;
+        getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(
+                (android.window.OnBackInvokedCallback) backCallback);
+        backCallback = null;
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (!handleBack()) super.onBackPressed();
+    }
+
+    /** Returns true when an internal state consumed the back press. */
+    private boolean handleBack() {
+        ContentStore.Now now = ContentStore.now(this);
+        Rotation.Item item = now.item;
+        if (item.isFlippable() && ContentStore.isFlipped(this, item.id)) {
+            ContentStore.clearFlip(this);
+            syncWidget();
+            render();
+            return true;
+        }
+        if (item.isMcq() && ContentStore.answeredChoice(this, item.id) >= 0) {
+            ContentStore.clearAnswered(this);
+            syncWidget();
+            render();
+            return true;
+        }
+        if (ContentStore.isPinnedActive(this)) {
+            ContentStore.clearPin(this);
+            syncWidget();
+            render();
+            return true;
+        }
+        if (!ContentStore.categoryFilter(this).isEmpty()) {
+            ContentStore.setCategoryFilter(this, "");
+            syncWidget();
+            render();
+            return true;
+        }
+        if (scrollView != null && scrollView.getScrollY() > dp(80)) {
+            scrollView.smoothScrollTo(0, 0);
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -94,14 +189,42 @@ public class MainActivity extends Activity {
                 now.content.intervalMinutes, ContentStore.intervalOverride(this));
 
         // Header
-        root.addView(text("Rishú Widget", 27, INK, true));
+        root.addView(text("Rishú Widget", 25, INK, true));
         TextView sub = text(now.result.scheduled
                 ? "নির্দিষ্ট সময় অনুযায়ী কার্ড বদলাচ্ছে"
                 : "প্রতি " + Bn.interval(effective) + " পর পর কার্ড বদলাচ্ছে"
                 + (ContentStore.shuffle(this) ? " · shuffle চালু" : ""),
-                13.5f, MUTED, false);
-        sub.setPadding(0, dp(3), 0, dp(16));
+                12.5f, MUTED, false);
+        sub.setPadding(0, dp(3), 0, dp(8));
         root.addView(sub);
+
+        // Remote-settings indicator: Ayaz controls settings online;
+        // a manual change is a local override until reset here.
+        boolean local = ContentStore.hasLocalOverrides(this);
+        LinearLayout settingsRow = row();
+        TextView settingsState = text(local
+                ? "⚙ কিছু settings ফোনে বদলানো আছে"
+                : "⚙ settings অনলাইন থেকে চলছে", 11.5f,
+                local ? GOLD : MUTED, false);
+        settingsState.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        settingsRow.addView(settingsState);
+        if (local) {
+            TextView reset = chip("অনলাইন settings-এ ফিরে যাও", false, accent,
+                    new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            ContentStore.clearLocalOverrides(MainActivity.this);
+                            syncWidget();
+                            render();
+                            Toast.makeText(MainActivity.this,
+                                    "এখন থেকে settings অনলাইন অনুযায়ী চলবে",
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    });
+            settingsRow.addView(reset);
+        }
+        settingsRow.setPadding(0, 0, 0, dp(14));
+        root.addView(settingsRow);
 
         // Category sets
         List<String> categories = now.content.categories();
@@ -132,9 +255,9 @@ public class MainActivity extends Activity {
         // Progress
         int[] progress = ContentStore.progress(this, now.eligible);
         LinearLayout stats = row();
-        stats.addView(statBox("জানি", progress[0], GREEN_OK));
+        stats.addView(statBox("✓", progress[0], GREEN_OK));
         stats.addView(spacer(dp(10)));
-        stats.addView(statBox("জানি না", progress[1], RED_BAD));
+        stats.addView(statBox("✗", progress[1], RED_BAD));
         stats.addView(spacer(dp(10)));
         stats.addView(statBox("বাকি", progress[2], accent));
         root.addView(stats);
@@ -153,9 +276,9 @@ public class MainActivity extends Activity {
         TextView label = text(item.label()
                 + "  ·  " + Bn.num(now.result.displayPos) + "/"
                 + Bn.num(now.result.displayTotal)
-                + (know == ContentStore.KNOW ? "  ·  জানি ✓"
-                : know == ContentStore.DONT_KNOW ? "  ·  জানি না" : ""),
-                12.5f, GOLD, true);
+                + (know == ContentStore.KNOW ? "  ·  ✓"
+                : know == ContentStore.DONT_KNOW ? "  ·  ✗" : ""),
+                11.5f, GOLD, true);
         card.addView(label);
         if (!item.infoTitle().isEmpty()) {
             TextView t = text(item.infoTitle(), 16, accent, true);
@@ -163,13 +286,13 @@ public class MainActivity extends Activity {
             card.addView(t);
         }
         TextView main = text(item.mainText(flipped),
-                item.isMcq() ? 21 : 27, INK, true);
+                item.isMcq() ? 23 : 32, INK, true);
         main.setLineSpacing(0, 1.2f);
         main.setPadding(0, dp(8), 0, 0);
         card.addView(main);
         String subText = item.subText(flipped);
         if (!subText.isEmpty()) {
-            TextView s = text(subText, 15, SOFT, false);
+            TextView s = text(subText, 16, SOFT, false);
             s.setPadding(0, dp(8), 0, 0);
             card.addView(s);
         }
@@ -228,7 +351,7 @@ public class MainActivity extends Activity {
         }
 
         TextView next = text("পরের কার্ড " + Bn.time(now.result.nextChangeMs),
-                12.5f, MUTED, false);
+                11.5f, MUTED, false);
         next.setPadding(0, dp(14), 0, 0);
         card.addView(next);
         root.addView(card);
@@ -236,7 +359,7 @@ public class MainActivity extends Activity {
 
         // Study actions
         LinearLayout actions = row();
-        actions.addView(actionButton("‹", SOFT, new View.OnClickListener() {
+        actions.addView(actionButton("‹", SOFT, "আগের কার্ড", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 ContentStore.bumpManualOffset(MainActivity.this, -1);
                 syncWidget();
@@ -244,7 +367,7 @@ public class MainActivity extends Activity {
             }
         }));
         actions.addView(spacer(dp(8)));
-        actions.addView(actionButton("জানি না", RED_BAD, new View.OnClickListener() {
+        actions.addView(actionButton("✗", RED_BAD, "জানি না", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 ContentStore.setKnowState(MainActivity.this, item.id,
                         ContentStore.DONT_KNOW);
@@ -255,7 +378,7 @@ public class MainActivity extends Activity {
         }));
         if (item.isFlippable()) {
             actions.addView(spacer(dp(8)));
-            actions.addView(actionButton(flipped ? "সামনে ⇋" : "উল্টাও ⇋", accent,
+            actions.addView(actionButton("⇋", accent, flipped ? "সামনে" : "উল্টাও",
                     new View.OnClickListener() {
                         @Override public void onClick(View v) {
                             ContentStore.toggleFlip(MainActivity.this, item.id);
@@ -265,7 +388,7 @@ public class MainActivity extends Activity {
                     }));
         }
         actions.addView(spacer(dp(8)));
-        actions.addView(actionButton("জানি ✓", GREEN_OK, new View.OnClickListener() {
+        actions.addView(actionButton("✓", GREEN_OK, "জানি", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 ContentStore.setKnowState(MainActivity.this, item.id, ContentStore.KNOW);
                 ContentStore.bumpManualOffset(MainActivity.this, 1);
@@ -274,7 +397,7 @@ public class MainActivity extends Activity {
             }
         }));
         actions.addView(spacer(dp(8)));
-        actions.addView(actionButton("›", SOFT, new View.OnClickListener() {
+        actions.addView(actionButton("›", SOFT, "পরের কার্ড", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 ContentStore.bumpManualOffset(MainActivity.this, 1);
                 syncWidget();
@@ -285,7 +408,7 @@ public class MainActivity extends Activity {
 
         LinearLayout refreshRow = row();
         refreshRow.setPadding(0, dp(14), 0, 0);
-        refreshRow.addView(actionButton("⟳ এখনই refresh", accent,
+        refreshRow.addView(actionButton("⟳", accent, "refresh",
                 new View.OnClickListener() {
                     @Override public void onClick(View v) { refreshOnline(true); }
                 }));
@@ -302,7 +425,9 @@ public class MainActivity extends Activity {
         String[] labels = {"অনলাইন অনুযায়ী", "৫ মিনিট", "১০ মিনিট", "১৫ মিনিট",
                 "৩০ মিনিট", "১ ঘণ্টা", "৩ ঘণ্টা", "৬ ঘণ্টা", "১২ ঘণ্টা", "২৪ ঘণ্টা"};
         LinearLayout intervalChips = chipRow();
-        int selectedInterval = ContentStore.intervalOverride(this);
+        int selectedInterval = ContentStore.isLocalOverride(
+                this, ContentStore.SET_INTERVAL)
+                ? ContentStore.intervalOverride(this) : 0;
         for (int i = 0; i < values.length; i++) {
             final int value = values[i];
             intervalChips.addView(chip(labels[i], selectedInterval == value, accent,
@@ -334,8 +459,10 @@ public class MainActivity extends Activity {
                     }
                 }));
         root.addView(shuffleRow);
-        TextView smartNote = text("জানি না বলা কার্ড তাড়াতাড়ি আবার আসবে, "
-                + "জানি বলা কার্ড কম আসবে।", 12.5f, MUTED, false);
+        TextView smartNote = text("✗ দেওয়া কার্ড তাড়াতাড়ি আবার আসবে, "
+                + "✓ দেওয়া কার্ড কম আসবে। Settings আয়াজ অনলাইন থেকেই "
+                + "বদলে দিতে পারবে — তোমাকে settings-এ ঢুকতে হবে না।",
+                12.5f, MUTED, false);
         smartNote.setPadding(dp(4), dp(8), dp(4), 0);
         root.addView(smartNote);
 
@@ -457,8 +584,9 @@ public class MainActivity extends Activity {
         how.addView(text("১. ফোনের home screen-এ খালি জায়গায় চেপে ধরে রাখো।\n"
                 + "২. Widgets-এ যাও।\n"
                 + "৩. Rishú Widget বেছে home screen-এ বসাও।\n"
-                + "৪. টেনে বড়-ছোট করা যাবে। Widget-এর ভেতরেই উল্টানো, "
-                + "MCQ-র উত্তর আর জানি/জানি না — সব করা যাবে।", 14.5f, SOFT, false));
+                + "৪. টেনে বড়-ছোট করা যাবে। Widget-এর কোণার ছোট চিহ্নে "
+                + "⇋ উল্টানো, ✗ জানি না, ✓ জানি আর MCQ-র উত্তর — সব করা যাবে।",
+                14.5f, SOFT, false));
         root.addView(how);
     }
 
@@ -510,7 +638,7 @@ public class MainActivity extends Activity {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setBackground(rounded(GLASS, STROKE, 24));
-        int p = dp(18);
+        int p = dp(22);
         c.setPadding(p, p, p, p);
         return c;
     }
@@ -526,7 +654,9 @@ public class MainActivity extends Activity {
         TextView n = text(Bn.num(count), 20, color, true);
         n.setGravity(Gravity.CENTER);
         box.addView(n);
-        TextView l = text(label, 12, MUTED, false);
+        TextView l = text(label, 14, color, true);
+        box.setContentDescription("✓".equals(label) ? "জানি"
+                : "✗".equals(label) ? "জানি না" : label);
         l.setGravity(Gravity.CENTER);
         box.addView(l);
         return box;
@@ -571,10 +701,14 @@ public class MainActivity extends Activity {
         return v;
     }
 
-    private TextView actionButton(String label, int color, View.OnClickListener listener) {
-        TextView b = text(label, 14.5f, color, true);
+    /** Small symbol pill; the word lives in the content description. */
+    private TextView actionButton(String label, int color, String description,
+                                  View.OnClickListener listener) {
+        TextView b = text(label, 17f, color, true);
+        b.setContentDescription(description);
         b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(15), dp(11), dp(15), dp(11));
+        b.setMinWidth(dp(46));
+        b.setPadding(dp(14), dp(8), dp(14), dp(8));
         b.setBackground(rounded(GLASS_STRONG, STROKE, 999));
         b.setOnClickListener(listener);
         return b;

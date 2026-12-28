@@ -6,7 +6,7 @@ interval (or at scheduled times), so study keeps catching his eye while he
 uses the phone. Ayaz changes `content.json` in this repo and the widget
 updates itself — **no app update needed**.
 
-- App: `com.taslim.rishuwidget`, v1.0, native Java, minSdk 24 / targetSdk 34
+- App: `com.taslim.rishuwidget`, v1.1, native Java, minSdk 24 / targetSdk 34
 - Content: `content.json` in this repo, served by GitHub Pages
   (`https://taslimrishu-17.github.io/rishu-widget/content.json`),
   raw GitHub URL as fallback, last cached copy offline
@@ -24,12 +24,50 @@ every 30 minutes, at each rotation, on ⟳ tap, and when the app opens.
 {
   "version": 1,
   "intervalMinutes": 15,
+  "settings": { ...remote settings, see below... },
   "items": [ ...cards... ]
 }
 ```
 
-- `intervalMinutes` — default rotation interval (Rishú can override in the app:
-  ৫/১০/১৫/৩০ মিনিট, ১/৩/৬/১২/২৪ ঘণ্টা, or "অনলাইন অনুযায়ী").
+- `intervalMinutes` — default rotation interval.
+
+### Remote settings (Ayaz controls everything online)
+
+Rishú does **not** open phone/app settings. He tells Ayaz; Ayaz edits
+`settings` in `content.json` and pushes; app + widget apply it on the
+next fetch (about every 30 minutes, at each rotation, on ⟳, on app
+open) and reschedule rotation accordingly. Every field is optional —
+omit a field to leave that setting at its default. Invalid values are
+ignored.
+
+```json
+"settings": {
+  "intervalMinutes": 15,
+  "category": "সব",
+  "shuffle": true,
+  "opacity": "medium",
+  "accent": "wallpaper",
+  "textColor": "white",
+  "textSize": "medium"
+}
+```
+
+| Field | Allowed values | Meaning |
+|---|---|---|
+| `intervalMinutes` | positive number (e.g. 5, 10, 15, 30, 60, 180, 360, 720, 1440) | minutes between card changes; wins over top-level `intervalMinutes` |
+| `category` | `"সব"` / `"all"` / `""`, or an exact card `category` name | which study set rotates |
+| `shuffle` | `true` / `false` | shuffle each cycle, or সিরিয়াল order |
+| `opacity` | `"transparent"` / `"light"` / `"medium"` / `"dense"` (or 0/25/50/75) | widget glass panel density; transparent = text only |
+| `accent` | `"wallpaper"` (sky blue) / `"gold"` / `"mint"` / `"violet"` / `"rose"` | accent colour |
+| `textColor` | `"white"` / `"black"` | widget text colour |
+| `textSize` | `"small"` / `"medium"` / `"large"` (or S/M/L) | widget main-text size |
+
+If Rishú ever changes a setting manually in the app, that becomes a
+local override for **that one setting only** (the app shows
+"⚙ কিছু settings ফোনে বদলানো আছে"); all other settings keep following
+online. Tapping **"অনলাইন settings-এ ফিরে যাও"** in the app clears
+every local override and returns to fully Ayaz-controlled. When no
+override exists the app shows "⚙ settings অনলাইন থেকে চলছে".
 - Every card should have a stable unique `id` (জানি/জানি না marks and
   smart rotation are stored per id; without an id, a content hash is used,
   so editing the text resets its mark) and a `category` (study set —
@@ -37,7 +75,7 @@ every 30 minutes, at each rotation, on ⟳ tap, and when the app opens.
 
 ### Card types
 
-**Vocabulary** — word in front, tap উল্টাও ⇋ for meaning:
+**Vocabulary** — word in front, tap ⇋ for meaning:
 
 ```json
 {"id": "vocab-diligent", "type": "vocab", "category": "Vocabulary",
@@ -98,7 +136,7 @@ listed in the app).
 - জানি না cards repeat sooner (weight 3), unmarked cards weight 2,
   জানি cards appear less often (weight 1).
 - Shuffle (default on) reshuffles each cycle; সিরিয়াল mode keeps order.
-- ‹ › move manually; জানি / জানি না mark and advance.
+- ‹ › move manually; ✗ (জানি না) / ✓ (জানি) mark and advance.
 
 ## Widget
 
@@ -112,8 +150,15 @@ are also in the app under "Widget-এর চেহারা".
 Add it: home screen long-press → **Widgets** → **Rishú Widget** → place it
 (resizable, about 4×3 cells; MCQ cards need the taller size).
 
-In-widget actions: উল্টাও ⇋ flip, MCQ option tap, জানি ✓ / জানি না,
-‹ › prev/next, ⟳ refresh; tapping the card text opens the app.
+In-widget actions are small symbols tucked in the bottom corner so the
+main study text stays big: ⇋ flip, MCQ option tap, ✗ জানি না / ✓ জানি,
+‹ › prev/next, ⟳ refresh; tapping the card text opens the app. The
+same symbol style is used in the app and on the web page.
+
+Phone back button/gesture works like a smart app (predictive back on
+Android 13+): flipped card → unflip, answered MCQ → clear answer,
+pinned card → unpin, category filter → সব, scrolled down → top,
+only then exit.
 
 ## Building the APK
 

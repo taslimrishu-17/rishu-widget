@@ -23,8 +23,13 @@ import java.util.Set;
  * Content is fetched from GitHub Pages (cache-busted), falling back to
  * the raw GitHub URL, then the last cached copy, then a bundled sample
  * set. Ayaz edits content.json in the repo; widgets pick it up with no
- * app update. জানি/জানি না marks, flip/MCQ state, category filter,
- * shuffle and appearance settings live in SharedPreferences.
+ * app update. ALL settings (interval, category, shuffle, widget
+ * opacity/accent/text colour/text size) are controlled remotely by
+ * Ayaz through content.json "settings" — Rishú just tells Ayaz, he
+ * never has to open settings himself. A manual change in the app
+ * becomes a local override for that one setting only, until he taps
+ * "অনলাইন settings-এ ফিরে যাও". জানি/জানি না marks and flip/MCQ
+ * state live in SharedPreferences.
  */
 public final class ContentStore {
 
@@ -54,13 +59,26 @@ public final class ContentStore {
     private static final String KEY_MCQ_ATTEMPTS = "mcq_attempts";
     private static final String KEY_MCQ_CORRECT = "mcq_correct";
     private static final String KEY_SCORED_KEY = "mcq_scored_key";
+    private static final String KEY_LOCAL_OVERRIDES = "local_overrides";
+
+    // Setting names used for local-override tracking.
+    public static final String SET_INTERVAL = "interval";
+    public static final String SET_CATEGORY = "category";
+    public static final String SET_SHUFFLE = "shuffle";
+    public static final String SET_OPACITY = "opacity";
+    public static final String SET_ACCENT = "accent";
+    public static final String SET_TEXT_COLOR = "textColor";
+    public static final String SET_TEXT_SIZE = "textSize";
 
     public static final int KNOW = 1;
     public static final int DONT_KNOW = -1;
 
     /** Bundled sample set (mirrors the repo content.json). */
     public static final String DEFAULT_JSON =
-            "{\"version\":1,\"intervalMinutes\":15,\"items\":["
+            "{\"version\":1,\"intervalMinutes\":15,"
+            + "\"settings\":{\"intervalMinutes\":15,\"category\":\"সব\",\"shuffle\":true,"
+            + "\"opacity\":\"medium\",\"accent\":\"wallpaper\",\"textColor\":\"white\","
+            + "\"textSize\":\"medium\"},\"items\":["
             + "{\"id\":\"sample-info\",\"type\":\"info\",\"category\":\"তথ্য\","
             + "\"title\":\"আসসালামু আলাইকুম\","
             + "\"body\":\"এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।\"},"
@@ -92,13 +110,26 @@ public final class ContentStore {
             + "\"explanation\":\"Rapid মানে দ্রুত।\"}"
             + "]}";
 
+    /** Remote settings from content.json "settings" (null field = unset). */
+    public static final class Settings {
+        public Integer intervalMinutes;
+        public String category;
+        public Boolean shuffle;
+        public String opacity;
+        public String accent;
+        public String textColor;
+        public String textSize;
+    }
+
     public static final class Content {
         public final int intervalMinutes;
         public final List<Rotation.Item> items;
+        public final Settings settings;
 
-        Content(int intervalMinutes, List<Rotation.Item> items) {
+        Content(int intervalMinutes, List<Rotation.Item> items, Settings settings) {
             this.intervalMinutes = intervalMinutes;
             this.items = items;
+            this.settings = settings;
         }
 
         public List<String> categories() {
@@ -165,7 +196,7 @@ public final class ContentStore {
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
             conn.setRequestProperty("Cache-Control", "no-cache");
-            conn.setRequestProperty("User-Agent", "RishuWidget/1.0");
+            conn.setRequestProperty("User-Agent", "RishuWidget/1.1");
             if (conn.getResponseCode() != 200) return null;
             InputStream in = conn.getInputStream();
             BufferedReader reader = new BufferedReader(
@@ -235,10 +266,73 @@ public final class ContentStore {
                 items.add(item);
             }
             if (items.isEmpty()) return null;
-            return new Content(interval, items);
+            return new Content(interval, items, parseSettings(root.optJSONObject("settings")));
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** Validates content.json "settings"; invalid values are ignored. */
+    static Settings parseSettings(JSONObject o) {
+        Settings st = new Settings();
+        if (o == null) return st;
+        if (o.has("intervalMinutes")) {
+            int v = o.optInt("intervalMinutes", 0);
+            if (v > 0) st.intervalMinutes = v;
+        }
+        if (o.has("category")) st.category = normalizeCategory(o.optString("category", ""));
+        if (o.has("shuffle")) st.shuffle = o.optBoolean("shuffle", true);
+        if (o.has("opacity") && normalizeOpacity(o.optString("opacity", "")) >= 0) {
+            st.opacity = o.optString("opacity", "").trim().toLowerCase();
+        }
+        if (o.has("accent") && normalizeAccent(o.optString("accent", "")) != null) {
+            st.accent = normalizeAccent(o.optString("accent", ""));
+        }
+        if (o.has("textColor")) {
+            String v = o.optString("textColor", "").trim().toLowerCase();
+            if (v.equals("white") || v.equals("black")) st.textColor = v;
+        }
+        if (o.has("textSize") && normalizeTextSize(o.optString("textSize", "")) != null) {
+            st.textSize = normalizeTextSize(o.optString("textSize", ""));
+        }
+        return st;
+    }
+
+    /** "সব" / "all" / "" all mean: no category filter. */
+    public static String normalizeCategory(String v) {
+        if (v == null) return "";
+        v = v.trim();
+        return (v.equals("সব") || v.equalsIgnoreCase("all")) ? "" : v;
+    }
+
+    /** transparent/light/medium/dense (or 0/25/50/75) -> opacity step, -1 invalid. */
+    public static int normalizeOpacity(String v) {
+        if (v == null) return -1;
+        v = v.trim().toLowerCase();
+        if (v.equals("transparent") || v.equals("0")) return 0;
+        if (v.equals("light") || v.equals("25")) return 25;
+        if (v.equals("medium") || v.equals("50")) return 50;
+        if (v.equals("dense") || v.equals("75")) return 75;
+        return -1;
+    }
+
+    /** Accent preset name or null when invalid. */
+    public static String normalizeAccent(String v) {
+        if (v == null) return null;
+        v = v.trim().toLowerCase();
+        if (v.equals("wallpaper") || v.equals("gold") || v.equals("mint")
+                || v.equals("violet") || v.equals("rose")) return v;
+        return null;
+    }
+
+    /** small/medium/large (or S/M/L) -> S/M/L, null when invalid. */
+    public static String normalizeTextSize(String v) {
+        if (v == null) return null;
+        v = v.trim().toLowerCase();
+        if (v.equals("small") || v.equals("s")) return "S";
+        if (v.equals("medium") || v.equals("m")) return "M";
+        if (v.equals("large") || v.equals("l")) return "L";
+        return null;
     }
 
     static int parseTime(String t) {
@@ -303,6 +397,13 @@ public final class ContentStore {
                 .putLong(KEY_PINNED_UNTIL, untilMs).apply();
     }
 
+    /** True while a list-tapped pinned card is still winning. */
+    public static boolean isPinnedActive(Context ctx) {
+        String id = prefs(ctx).getString(KEY_PINNED_ID, "");
+        return !id.isEmpty()
+                && System.currentTimeMillis() < prefs(ctx).getLong(KEY_PINNED_UNTIL, 0L);
+    }
+
     public static void clearPin(Context ctx) {
         prefs(ctx).edit().remove(KEY_PINNED_ID).remove(KEY_PINNED_UNTIL).apply();
     }
@@ -359,6 +460,11 @@ public final class ContentStore {
         return prefs(ctx).getInt(KEY_ANSWERED_CHOICE, -1);
     }
 
+    /** Forgets the shown MCQ answer (score/mark already recorded stay). */
+    public static void clearAnswered(Context ctx) {
+        prefs(ctx).edit().remove(KEY_ANSWERED_ID).remove(KEY_ANSWERED_CHOICE).apply();
+    }
+
     public static void answerMcq(Context ctx, Rotation.Item item, int choice, long slot) {
         SharedPreferences p = prefs(ctx);
         String scoreKey = item.id + "@" + slot;
@@ -386,6 +492,51 @@ public final class ContentStore {
 
     // ---------------- settings ----------------
 
+    /**
+     * Settings precedence: a manual change in the app is a local
+     * override for that one setting; everything else follows the
+     * online content.json "settings" (Ayaz-controlled), then defaults.
+     */
+    public static Settings remoteSettings(Context ctx) {
+        Settings st = load(ctx).settings;
+        return st == null ? new Settings() : st;
+    }
+
+    public static boolean isLocalOverride(Context ctx, String setting) {
+        String all = prefs(ctx).getString(KEY_LOCAL_OVERRIDES, "");
+        for (String part : all.split(",")) {
+            if (part.equals(setting)) return true;
+        }
+        return false;
+    }
+
+    public static boolean hasLocalOverrides(Context ctx) {
+        return !prefs(ctx).getString(KEY_LOCAL_OVERRIDES, "").isEmpty();
+    }
+
+    private static void markLocalOverride(Context ctx, String setting) {
+        if (isLocalOverride(ctx, setting)) return;
+        String all = prefs(ctx).getString(KEY_LOCAL_OVERRIDES, "");
+        prefs(ctx).edit().putString(KEY_LOCAL_OVERRIDES,
+                all.isEmpty() ? setting : all + "," + setting).apply();
+    }
+
+    /** Clears every local override: back to fully online/Ayaz-controlled. */
+    public static void clearLocalOverrides(Context ctx) {
+        clearPin(ctx);
+        clearFlip(ctx);
+        prefs(ctx).edit()
+                .remove(KEY_LOCAL_OVERRIDES)
+                .remove(KEY_INTERVAL_OVERRIDE)
+                .remove(KEY_CATEGORY)
+                .remove(KEY_SHUFFLE)
+                .remove(KEY_TEXT_COLOR)
+                .remove(KEY_TEXT_SIZE)
+                .remove(KEY_ACCENT)
+                .remove(KEY_OPACITY)
+                .apply();
+    }
+
     public static int manualOffset(Context ctx) {
         return prefs(ctx).getInt(KEY_OFFSET, 0);
     }
@@ -403,54 +554,88 @@ public final class ContentStore {
                 .apply();
     }
 
+    /**
+     * Effective interval override in minutes (0 = content intervalMinutes).
+     * Local override wins; otherwise remote settings.intervalMinutes.
+     */
     public static int intervalOverride(Context ctx) {
-        return prefs(ctx).getInt(KEY_INTERVAL_OVERRIDE, 0);
+        if (isLocalOverride(ctx, SET_INTERVAL)) {
+            return prefs(ctx).getInt(KEY_INTERVAL_OVERRIDE, 0);
+        }
+        Integer remote = remoteSettings(ctx).intervalMinutes;
+        return remote == null ? 0 : remote;
     }
 
     public static void setIntervalOverride(Context ctx, int minutes) {
+        markLocalOverride(ctx, SET_INTERVAL);
         prefs(ctx).edit().putInt(KEY_INTERVAL_OVERRIDE, minutes).apply();
     }
 
     public static String categoryFilter(Context ctx) {
-        return prefs(ctx).getString(KEY_CATEGORY, "");
+        if (isLocalOverride(ctx, SET_CATEGORY)) {
+            return prefs(ctx).getString(KEY_CATEGORY, "");
+        }
+        String remote = remoteSettings(ctx).category;
+        return remote == null ? "" : remote;
     }
 
     public static void setCategoryFilter(Context ctx, String category) {
         clearPin(ctx);
         clearFlip(ctx);
-        prefs(ctx).edit().putString(KEY_CATEGORY, category == null ? "" : category).apply();
+        markLocalOverride(ctx, SET_CATEGORY);
+        prefs(ctx).edit().putString(KEY_CATEGORY,
+                normalizeCategory(category)).apply();
     }
 
     public static boolean shuffle(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_SHUFFLE, true);
+        if (isLocalOverride(ctx, SET_SHUFFLE)) {
+            return prefs(ctx).getBoolean(KEY_SHUFFLE, true);
+        }
+        Boolean remote = remoteSettings(ctx).shuffle;
+        return remote == null ? true : remote;
     }
 
     public static void setShuffle(Context ctx, boolean on) {
+        markLocalOverride(ctx, SET_SHUFFLE);
         prefs(ctx).edit().putBoolean(KEY_SHUFFLE, on).apply();
     }
 
     public static boolean textIsBlack(Context ctx) {
-        return "black".equals(prefs(ctx).getString(KEY_TEXT_COLOR, "white"));
+        if (isLocalOverride(ctx, SET_TEXT_COLOR)) {
+            return "black".equals(prefs(ctx).getString(KEY_TEXT_COLOR, "white"));
+        }
+        return "black".equals(remoteSettings(ctx).textColor);
     }
 
     public static void setTextBlack(Context ctx, boolean black) {
+        markLocalOverride(ctx, SET_TEXT_COLOR);
         prefs(ctx).edit().putString(KEY_TEXT_COLOR, black ? "black" : "white").apply();
     }
 
     public static String textSize(Context ctx) {
-        return prefs(ctx).getString(KEY_TEXT_SIZE, "M");
+        if (isLocalOverride(ctx, SET_TEXT_SIZE)) {
+            return prefs(ctx).getString(KEY_TEXT_SIZE, "M");
+        }
+        String remote = remoteSettings(ctx).textSize;
+        return remote == null ? "M" : remote;
     }
 
     public static void setTextSize(Context ctx, String size) {
+        markLocalOverride(ctx, SET_TEXT_SIZE);
         prefs(ctx).edit().putString(KEY_TEXT_SIZE, size).apply();
     }
 
     /** Accent preset name: wallpaper (sky), gold, mint, violet, rose. */
     public static String accent(Context ctx) {
-        return prefs(ctx).getString(KEY_ACCENT, "wallpaper");
+        if (isLocalOverride(ctx, SET_ACCENT)) {
+            return prefs(ctx).getString(KEY_ACCENT, "wallpaper");
+        }
+        String remote = remoteSettings(ctx).accent;
+        return remote == null ? "wallpaper" : remote;
     }
 
     public static void setAccent(Context ctx, String accent) {
+        markLocalOverride(ctx, SET_ACCENT);
         prefs(ctx).edit().putString(KEY_ACCENT, accent).apply();
     }
 
@@ -465,10 +650,16 @@ public final class ContentStore {
 
     /** Panel opacity step: 0, 25, 50 or 75 (percent glass). */
     public static int panelOpacity(Context ctx) {
-        return prefs(ctx).getInt(KEY_OPACITY, 50);
+        if (isLocalOverride(ctx, SET_OPACITY)) {
+            return prefs(ctx).getInt(KEY_OPACITY, 50);
+        }
+        String remote = remoteSettings(ctx).opacity;
+        int v = remote == null ? -1 : normalizeOpacity(remote);
+        return v < 0 ? 50 : v;
     }
 
     public static void setPanelOpacity(Context ctx, int opacity) {
+        markLocalOverride(ctx, SET_OPACITY);
         prefs(ctx).edit().putInt(KEY_OPACITY, opacity).apply();
     }
 }
