@@ -1,13 +1,17 @@
 package com.taslim.rishuwidget;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.net.Uri;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.HorizontalScrollView;
@@ -46,6 +50,13 @@ public class MainActivity extends Activity {
     private static final int GLASS_STRONG = 0x1FFFFFFF;
     private static final int STROKE = 0x408FCBF2;
 
+    private static volatile boolean foreground;
+
+    /** True while this app is on screen (falling cards skip it). */
+    public static boolean isForeground() {
+        return foreground;
+    }
+
     private LinearLayout root;
     private ScrollView scrollView;
     private Object backCallback;
@@ -80,6 +91,8 @@ public class MainActivity extends Activity {
             });
         }
         registerPredictiveBack();
+        FallService.startIfEnabled(this);
+        maybeRequestNotificationPermission();
         render();
         refreshOnline(false);
         AutoUpdate.check(this, new AutoUpdate.Status() {
@@ -93,6 +106,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        foreground = true;
+        FallService.startIfEnabled(this);
         render();
         handler.postDelayed(ticker, 20000L);
     }
@@ -174,7 +189,36 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        foreground = false;
         handler.removeCallbacks(ticker);
+    }
+
+    /** One-time notification permission (falling-card service notice). */
+    private void maybeRequestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        if (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                == PackageManager.PERMISSION_GRANTED) return;
+        android.content.SharedPreferences prefs =
+                getSharedPreferences("rishu_widget", MODE_PRIVATE);
+        if (prefs.getBoolean("notif_perm_asked", false)) return;
+        prefs.edit().putBoolean("notif_perm_asked", true).apply();
+        requestPermissions(
+                new String[]{"android.permission.POST_NOTIFICATIONS"}, 7);
+    }
+
+    /** Opens the one-time "draw over other apps" system setting. */
+    private void openOverlayPermissionSettings() {
+        try {
+            Intent intent = new Intent(
+                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()));
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this,
+                    "Settings থেকে Rishú Widget-কে অন্য app-এর ওপরে "
+                            + "দেখানোর অনুমতি দাও",
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
     private void syncWidget() {
@@ -227,6 +271,7 @@ public class MainActivity extends Activity {
                         @Override public void onClick(View v) {
                             ContentStore.clearLocalOverrides(MainActivity.this);
                             syncWidget();
+                            FallService.poke(MainActivity.this);
                             render();
                             Toast.makeText(MainActivity.this,
                                     "এখন থেকে settings অনলাইন অনুযায়ী চলবে",
@@ -477,6 +522,66 @@ public class MainActivity extends Activity {
                 12.5f, MUTED, false);
         smartNote.setPadding(dp(4), dp(8), dp(4), 0);
         root.addView(smartNote);
+
+        // Falling study cards over other apps
+        root.addView(sectionTitle("ভেসে পড়া কার্ড"));
+        boolean fallOn = ContentStore.fallEnabled(this);
+        boolean canDraw = FallService.canDrawOverlays(this);
+        TextView fallNote = text(
+                "অন্য app ব্যবহারের সময় (Facebook, video, chat) মাঝে মাঝে "
+                        + "একটা পড়ার কার্ড ওপর থেকে বাবলের মতো ভেসে নামবে, "
+                        + "যাতে চোখে পড়ে আর revision হয়। কার্ডে ছোঁয়া লাগবে না — "
+                        + "নিচের app-এই সব tap যাবে। এখন প্রতি "
+                        + Bn.num(ContentStore.fallIntervalSeconds(this))
+                        + " সেকেন্ড পর পর আসছে; সময়টা আয়াজ অনলাইন থেকে "
+                        + "বদলে দিতে পারবে।",
+                12.5f, MUTED, false);
+        fallNote.setPadding(dp(4), 0, dp(4), dp(10));
+        root.addView(fallNote);
+        LinearLayout fallChips = chipRow();
+        fallChips.addView(chip("চালু", fallOn, accent, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                ContentStore.setFallEnabled(MainActivity.this, true);
+                if (FallService.canDrawOverlays(MainActivity.this)) {
+                    FallService.startIfEnabled(MainActivity.this);
+                } else {
+                    openOverlayPermissionSettings();
+                }
+                render();
+            }
+        }));
+        fallChips.addView(chip("বন্ধ", !fallOn, accent, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                ContentStore.setFallEnabled(MainActivity.this, false);
+                FallService.stop(MainActivity.this);
+                render();
+            }
+        }));
+        if (canDraw) {
+            fallChips.addView(chip("এখনই দেখাও", false, accent,
+                    new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            FallService.dropNow(MainActivity.this);
+                        }
+                    }));
+        }
+        root.addView(scroller(fallChips));
+        if (!canDraw) {
+            TextView permNote = text(
+                    "একবার অনুমতি লাগবে: অন্য app-এর ওপরে কার্ড দেখানোর "
+                            + "অনুমতি দিলেই নিজে নিজে চালু হয়ে যাবে।",
+                    12.5f, GOLD, false);
+            permNote.setPadding(dp(4), dp(10), dp(4), dp(8));
+            root.addView(permNote);
+            LinearLayout permRow = chipRow();
+            permRow.addView(chip("অনুমতি দাও", true, accent,
+                    new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            openOverlayPermissionSettings();
+                        }
+                    }));
+            root.addView(permRow);
+        }
 
         // Widget appearance
         root.addView(sectionTitle("Widget-এর চেহারা"));

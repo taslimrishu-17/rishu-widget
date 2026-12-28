@@ -60,6 +60,7 @@ public final class ContentStore {
     private static final String KEY_MCQ_CORRECT = "mcq_correct";
     private static final String KEY_SCORED_KEY = "mcq_scored_key";
     private static final String KEY_LOCAL_OVERRIDES = "local_overrides";
+    private static final String KEY_FALL_ENABLED = "fall_enabled_override";
 
     // Setting names used for local-override tracking.
     public static final String SET_INTERVAL = "interval";
@@ -69,6 +70,7 @@ public final class ContentStore {
     public static final String SET_ACCENT = "accent";
     public static final String SET_TEXT_COLOR = "textColor";
     public static final String SET_TEXT_SIZE = "textSize";
+    public static final String SET_FALL = "fallEnabled";
 
     public static final int KNOW = 1;
     public static final int DONT_KNOW = -1;
@@ -78,7 +80,9 @@ public final class ContentStore {
             "{\"version\":1,\"intervalMinutes\":15,"
             + "\"settings\":{\"intervalMinutes\":15,\"category\":\"সব\",\"shuffle\":true,"
             + "\"opacity\":\"medium\",\"accent\":\"wallpaper\",\"textColor\":\"white\","
-            + "\"textSize\":\"medium\"},\"items\":["
+            + "\"textSize\":\"medium\",\"fallEnabled\":true,"
+            + "\"fallIntervalSeconds\":60,\"fallStyle\":\"mix\","
+            + "\"fallMaxCards\":1},\"items\":["
             + "{\"id\":\"sample-info\",\"type\":\"info\",\"category\":\"তথ্য\","
             + "\"title\":\"আসসালামু আলাইকুম\","
             + "\"body\":\"এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।\"},"
@@ -119,6 +123,10 @@ public final class ContentStore {
         public String accent;
         public String textColor;
         public String textSize;
+        public Boolean fallEnabled;
+        public Integer fallIntervalSeconds;
+        public String fallStyle;
+        public Integer fallMaxCards;
     }
 
     public static final class Content {
@@ -295,6 +303,17 @@ public final class ContentStore {
         if (o.has("textSize") && normalizeTextSize(o.optString("textSize", "")) != null) {
             st.textSize = normalizeTextSize(o.optString("textSize", ""));
         }
+        if (o.has("fallEnabled")) st.fallEnabled = o.optBoolean("fallEnabled", true);
+        if (o.has("fallIntervalSeconds")) {
+            st.fallIntervalSeconds = clampFallInterval(
+                    o.optInt("fallIntervalSeconds", 60));
+        }
+        if (o.has("fallStyle") && normalizeFallStyle(o.optString("fallStyle", "")) != null) {
+            st.fallStyle = normalizeFallStyle(o.optString("fallStyle", ""));
+        }
+        if (o.has("fallMaxCards")) {
+            st.fallMaxCards = clampFallMaxCards(o.optInt("fallMaxCards", 1));
+        }
         return st;
     }
 
@@ -333,6 +352,45 @@ public final class ContentStore {
         if (v.equals("medium") || v.equals("m")) return "M";
         if (v.equals("large") || v.equals("l")) return "L";
         return null;
+    }
+
+    /** Falling-card interval seconds, clamped to 20-600. */
+    public static int clampFallInterval(int seconds) {
+        if (seconds < 20) return 20;
+        if (seconds > 600) return 600;
+        return seconds;
+    }
+
+    /** Falling cards at once: 1 or 2. */
+    public static int clampFallMaxCards(int n) {
+        return n >= 2 ? 2 : 1;
+    }
+
+    /** mix/bubble/bounce/leaf/parachute, null when invalid. */
+    public static String normalizeFallStyle(String v) {
+        if (v == null) return null;
+        v = v.trim().toLowerCase();
+        if (v.equals("mix") || v.equals("bubble") || v.equals("bounce")
+                || v.equals("leaf") || v.equals("parachute")) return v;
+        return null;
+    }
+
+    /** Resolves "mix" to one concrete style by index 0-3. */
+    public static String pickFallStyle(String style, int index) {
+        String[] styles = {"bubble", "bounce", "leaf", "parachute"};
+        String s = normalizeFallStyle(style);
+        if (s == null || s.equals("mix")) {
+            return styles[Math.abs(index) % styles.length];
+        }
+        return s;
+    }
+
+    /** Shortens falling-card text with an ellipsis. */
+    public static String truncateText(String text, int maxChars) {
+        if (text == null) return "";
+        String t = text.trim().replaceAll("\\s+", " ");
+        if (t.length() <= maxChars) return t;
+        return t.substring(0, Math.max(1, maxChars - 1)).trim() + "…";
     }
 
     static int parseTime(String t) {
@@ -534,6 +592,7 @@ public final class ContentStore {
                 .remove(KEY_TEXT_SIZE)
                 .remove(KEY_ACCENT)
                 .remove(KEY_OPACITY)
+                .remove(KEY_FALL_ENABLED)
                 .apply();
     }
 
@@ -661,5 +720,39 @@ public final class ContentStore {
     public static void setPanelOpacity(Context ctx, int opacity) {
         markLocalOverride(ctx, SET_OPACITY);
         prefs(ctx).edit().putInt(KEY_OPACITY, opacity).apply();
+    }
+
+    // ---------------- falling overlay settings ----------------
+
+    /** Falling study cards on/off (local toggle wins, else online, else on). */
+    public static boolean fallEnabled(Context ctx) {
+        if (isLocalOverride(ctx, SET_FALL)) {
+            return prefs(ctx).getBoolean(KEY_FALL_ENABLED, true);
+        }
+        Boolean remote = remoteSettings(ctx).fallEnabled;
+        return remote == null ? true : remote;
+    }
+
+    public static void setFallEnabled(Context ctx, boolean on) {
+        markLocalOverride(ctx, SET_FALL);
+        prefs(ctx).edit().putBoolean(KEY_FALL_ENABLED, on).apply();
+    }
+
+    /** Seconds between falling cards (20-600, default 60). */
+    public static int fallIntervalSeconds(Context ctx) {
+        Integer remote = remoteSettings(ctx).fallIntervalSeconds;
+        return clampFallInterval(remote == null ? 60 : remote);
+    }
+
+    /** mix/bubble/bounce/leaf/parachute (default mix). */
+    public static String fallStyle(Context ctx) {
+        String remote = remoteSettings(ctx).fallStyle;
+        return remote == null ? "mix" : remote;
+    }
+
+    /** 1 or 2 falling cards at once (default 1). */
+    public static int fallMaxCards(Context ctx) {
+        Integer remote = remoteSettings(ctx).fallMaxCards;
+        return clampFallMaxCards(remote == null ? 1 : remote);
     }
 }

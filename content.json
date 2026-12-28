@@ -1,15 +1,5 @@
 {
-  "version": 1,
   "intervalMinutes": 15,
-  "settings": {
-    "intervalMinutes": 15,
-    "category": "সব",
-    "shuffle": true,
-    "opacity": "medium",
-    "accent": "wallpaper",
-    "textColor": "white",
-    "textSize": "medium"
-  },
   "items": [
     {
       "body": "এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।",
@@ -90,5 +80,19 @@
       "question": "‘Rapid’ শব্দের অর্থ কোনটি?",
       "type": "mcq"
     }
-  ]
+  ],
+  "settings": {
+    "accent": "wallpaper",
+    "category": "সব",
+    "fallEnabled": true,
+    "fallIntervalSeconds": 60,
+    "fallMaxCards": 1,
+    "fallStyle": "mix",
+    "intervalMinutes": 15,
+    "opacity": "medium",
+    "shuffle": true,
+    "textColor": "white",
+    "textSize": "medium"
+  },
+  "version": 1
 }

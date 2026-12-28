@@ -6,7 +6,7 @@ interval (or at scheduled times), so study keeps catching his eye while he
 uses the phone. Ayaz changes `content.json` in this repo and the widget
 updates itself — **no app update needed**.
 
-- App: `com.taslim.rishuwidget`, v1.3, native Java, minSdk 24 / targetSdk 34
+- App: `com.taslim.rishuwidget`, v1.5, native Java, minSdk 24 / targetSdk 34
 - Content: `content.json` in this repo, served by GitHub Pages
   (`https://taslimrishu-17.github.io/rishu-widget/content.json`),
   raw GitHub URL as fallback, last cached copy offline
@@ -48,7 +48,11 @@ ignored.
   "opacity": "medium",
   "accent": "wallpaper",
   "textColor": "white",
-  "textSize": "medium"
+  "textSize": "medium",
+  "fallEnabled": true,
+  "fallIntervalSeconds": 60,
+  "fallStyle": "mix",
+  "fallMaxCards": 1
 }
 ```
 
@@ -61,6 +65,10 @@ ignored.
 | `accent` | `"wallpaper"` (sky blue) / `"gold"` / `"mint"` / `"violet"` / `"rose"` | accent colour |
 | `textColor` | `"white"` / `"black"` | widget text colour |
 | `textSize` | `"small"` / `"medium"` / `"large"` (or S/M/L) | widget main-text size |
+| `fallEnabled` | `true` / `false` | falling study cards over other apps on/off |
+| `fallIntervalSeconds` | 20-600 (default 60) | seconds between falling cards |
+| `fallStyle` | `"mix"` / `"bubble"` / `"bounce"` / `"leaf"` / `"parachute"` | falling animation style |
+| `fallMaxCards` | `1` / `2` (default 1) | cards at once; 2 = sometimes a second, staggered |
 
 If Rishú ever changes a setting manually in the app, that becomes a
 local override for **that one setting only** (the app shows
@@ -185,10 +193,33 @@ signs. The signing keystore is **not** in this repo (see `.gitignore`) —
 future updates must be signed with the same keystore or Android will
 refuse to install them over the old version.
 
-Permissions: `INTERNET`, `RECEIVE_BOOT_COMPLETED`, and
-`REQUEST_INSTALL_PACKAGES` (auto-update install screen). Rotation and
+Permissions: `INTERNET`, `RECEIVE_BOOT_COMPLETED`,
+`REQUEST_INSTALL_PACKAGES` (auto-update install screen),
+`SYSTEM_ALERT_WINDOW` (falling cards), `FOREGROUND_SERVICE` +
+`FOREGROUND_SERVICE_SPECIAL_USE` and `POST_NOTIFICATIONS`
+(falling-card service notice). Rotation and
 refetch use inexact alarms (`setAndAllowWhileIdle`) — no exact-alarm
 permission, so a change may land a few minutes late while the phone sleeps.
+
+## Falling study cards
+
+While other apps are in use, a small liquid-glass bubble with short
+study text drops from the top of the screen every
+`fallIntervalSeconds` (default 60) in rotating styles (bubble sway,
+bounce, leaf flutter, parachute) — 1 card at a time, sometimes 2 when
+`fallMaxCards` is 2, never a constant rain. It is purely visual
+(`FLAG_NOT_TOUCHABLE`): taps pass through to the app underneath. It
+pauses with the screen off/locked and inside Rishú Widget itself.
+
+Needs the one-time "draw over other apps" permission (the app shows a
+Bangla prompt/button to the system setting; the service then starts
+by itself). A foreground service with a minimal low-importance
+notification keeps it alive; it restarts after reboot when enabled +
+permitted (if Android blocks the boot start, opening the app once
+starts it). If cards stop appearing, Samsung battery optimisation
+may have killed the service — set the app's battery use to
+Unrestricted. In-app চালু/বন্ধ toggle is a local override like other
+settings; "অনলাইন settings-এ ফিরে যাও" returns control online.
 
 ## Auto-update
 
