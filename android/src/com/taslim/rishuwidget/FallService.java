@@ -36,7 +36,10 @@ import java.util.Random;
  * default 60s) a chat-message bubble (fallShape "text", the
  * default: semi-transparent dark glass, one line "Word — meaning",
  * left-aligned like a message, sized to the measured text — min
- * ~80dp, max 92% of screen width, wrapping to at most 2 lines;
+ * ~80dp, max 96% of screen width; the font auto-shrinks (15sp
+ * down to 10sp) so the whole line fits on one line, and only
+ * text still wider at 10sp wraps, to as many lines as needed —
+ * never truncated;
  * leaf/bubble/petal/flower/mix
  * remain available remotely) with short study text inside it
  * drops simply from the top of the screen down over whatever app is
@@ -437,10 +440,15 @@ public class FallService extends Service {
         int height;
         if ("text".equals(shape)) {
             // Wrap-content: the bubble takes exactly the size its
-            // measured text needs (min ~80dp, max 92% of the screen
-            // width, wrapping to at most 2 lines) instead of a fixed
-            // width that truncated the meaning.
-            int maxWidth = Math.round(screenW * 0.92f);
+            // measured text needs (min ~80dp, max 96% of the screen
+            // width) instead of a fixed width that cut the meaning.
+            // The FULL line is always visible: shrink the font from
+            // 15sp (scaled by the remote text-size setting) down to
+            // 10sp until the whole line fits on one line; if it is
+            // still wider at 10sp, the TextView wraps to as many
+            // lines as needed — no line cap, no truncation anywhere.
+            int maxWidth = Math.round(screenW * 0.96f);
+            fitBubbleText(view, maxWidth);
             view.measure(
                     View.MeasureSpec.makeMeasureSpec(
                             maxWidth, View.MeasureSpec.AT_MOST),
@@ -524,20 +532,52 @@ public class FallService extends Service {
                 ContentStore.fallTextSize(this)));
         t.setTextColor(color);
         t.setGravity(Gravity.START);
-        // One logical line; only text too long for 92% of the screen
-        // wraps, to at most 2 lines, ellipsis only beyond that.
-        t.setMaxLines(2);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        // Full text always: no line cap and no truncation. The
+        // font is shrunk in dropOne so it fits one line when it
+        // can; otherwise it wraps to as many lines as needed.
+        t.setSingleLine(false);
         t.setShadowLayer(dp(3), 0, dp(1), 0x99000000);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         return t;
     }
 
+
+    /** Shrinks the bubble font (15sp scaled, down to 10sp) until
+     *  the whole line fits within maxWidth on one line. At 10sp
+     *  it stops; any remaining overflow wraps without limit. */
+    private void fitBubbleText(View bubble, int maxWidth) {
+        if (!(bubble instanceof LinearLayout)) return;
+        LinearLayout layout = (LinearLayout) bubble;
+        if (layout.getChildCount() == 0) return;
+        View child = layout.getChildAt(0);
+        if (!(child instanceof TextView)) return;
+        TextView t = (TextView) child;
+        CharSequence text = t.getText();
+        if (text == null || text.length() == 0) return;
+        float scale = ContentStore.fallTextScale(
+                ContentStore.fallTextSize(this));
+        float sp = 15f * scale;
+        float minSp = Math.min(sp, 10f);
+        int avail = maxWidth - layout.getPaddingLeft()
+                - layout.getPaddingRight();
+        if (avail <= 0) return;
+        while (sp > minSp) {
+            t.setTextSize(sp);
+            if (t.getPaint().measureText(text.toString()) <= avail) {
+                return;
+            }
+            sp = Math.max(minSp, sp - 0.5f);
+        }
+        t.setTextSize(minSp);
+    }
+
     /** Simple chat-message bubble: semi-transparent dark glass,
      *  rounded, left-aligned text. No shape, no pill design.
      *  Wrap-content: no fixed width and no character truncation —
-     *  dropOne measures this view (min ~80dp, max 92% of screen
-     *  width) so the bubble is exactly as wide as its text needs.
+     *  dropOne measures this view (min ~80dp, max 96% of screen
+     *  width, font auto-shrunk 15sp→10sp, then unlimited wrap) so
+     *  the bubble is exactly as wide as its text needs and the
+     *  full line is always visible.
      *  One line: "Word — meaning" (current content already stores
      *  it that way in word, with meaning/synonym empty). */
     private View buildBubbleView(Rotation.Item item, String fallSize) {
