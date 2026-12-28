@@ -117,7 +117,7 @@ public final class AutoUpdate {
                 && (remoteSize <= 0 || apk.length() == remoteSize)
                 && (remoteSha.isEmpty() || remoteSha.equalsIgnoreCase(sha256(apk)));
         if (!complete) {
-            post(status, "নতুন version নামছে…");
+            post(status, "Downloading new version…");
             File part = new File(dir, apk.getName() + ".part");
             if (!downloadFile(apkUrl, part)) { post(status, ""); return; }
             if (remoteSize > 0 && part.length() != remoteSize) {
@@ -135,14 +135,14 @@ public final class AutoUpdate {
         long now = System.currentTimeMillis();
         if (!shouldPrompt(now, prefs.getLong("last_prompt_ms", 0L),
                 remoteCode, prefs.getInt("prompted_code", 0))) {
-            post(status, "নতুন version তৈরি আছে");
+            post(status, "New version ready");
             return;
         }
         prefs.edit()
                 .putLong("last_prompt_ms", now)
                 .putInt("prompted_code", remoteCode)
                 .apply();
-        post(status, "নতুন version তৈরি আছে");
+        post(status, "New version ready");
         new Handler(Looper.getMainLooper()).post(new Runnable() {
             @Override public void run() {
                 if (!activity.isFinishing()) promptInstall(activity, apk);
@@ -154,9 +154,9 @@ public final class AutoUpdate {
         if (Build.VERSION.SDK_INT >= 26
                 && !activity.getPackageManager().canRequestPackageInstalls()) {
             new AlertDialog.Builder(activity)
-                    .setMessage("নতুন version এসেছে। Install করতে একবার "
-                            + "অনুমতি দাও, তারপর app খুললেই install হবে।")
-                    .setPositiveButton("অনুমতি দাও",
+                    .setMessage("A new version is available. Allow install once, "
+                            + "then it installs when you open the app.")
+                    .setPositiveButton("Allow",
                             new DialogInterface.OnClickListener() {
                                 @Override public void onClick(
                                         DialogInterface d, int w) {
@@ -168,7 +168,7 @@ public final class AutoUpdate {
                                     } catch (Exception ignored) {}
                                 }
                             })
-                    .setNegativeButton("পরে", null)
+                    .setNegativeButton("Later", null)
                     .show();
             return;
         }

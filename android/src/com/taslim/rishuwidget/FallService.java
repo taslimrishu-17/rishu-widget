@@ -114,7 +114,7 @@ public class FallService extends Service {
         }
     }
 
-    /** One immediate falling card (in-app "এখনই দেখাও" test button). */
+    /** One immediate falling card (in-app "Show now" test button). */
     public static void dropNow(Context ctx) {
         if (!canDrawOverlays(ctx)) return;
         try {
@@ -191,9 +191,9 @@ public class FallService extends Service {
                 (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm != null) {
             NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, "ভেসে পড়া কার্ড",
+                    CHANNEL_ID, "Falling Cards",
                     NotificationManager.IMPORTANCE_LOW);
-            channel.setDescription("মাঝে মাঝে পড়ার কার্ড ভেসে ওঠে");
+            channel.setDescription("Study cards float up from time to time");
             channel.setShowBadge(false);
             nm.createNotificationChannel(channel);
         }
@@ -206,7 +206,7 @@ public class FallService extends Service {
         Notification notification = builder
                 .setSmallIcon(R.drawable.ic_stat_fall)
                 .setContentTitle("Rishú Widget")
-                .setContentText("পড়ার কার্ড মাঝে মাঝে ভেসে উঠবে")
+                .setContentText("Study cards will float up from time to time")
                 .setContentIntent(pending)
                 .setOngoing(true)
                 .build();

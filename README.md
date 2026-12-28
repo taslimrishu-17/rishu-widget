@@ -11,6 +11,8 @@ updates itself — **no app update needed**.
   (`https://taslimrishu-17.github.io/rishu-widget/content.json`),
   raw GitHub URL as fallback, last cached copy offline
 - Web view of the same cards: `index.html` (GitHub Pages root)
+- App UI language: English (all settings/labels); study card content
+  itself may be Bangla (e.g. word meanings)
 
 > ⚠️ **This repository is public.** Anyone can read `content.json`.
 > Never put secret or private information in the cards.
@@ -239,7 +241,7 @@ the app underneath and works normally while the item falls past. It pauses with 
 Rishú Widget itself.
 
 Needs the one-time "draw over other apps" permission (the app shows a
-Bangla prompt/button to the system setting; the service then starts
+English prompt/button to the system setting; the service then starts
 by itself). A foreground service with a minimal low-importance
 notification keeps it alive; it restarts after reboot when enabled +
 permitted (if Android blocks the boot start, opening the app once

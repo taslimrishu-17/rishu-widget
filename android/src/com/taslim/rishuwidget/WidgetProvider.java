@@ -18,7 +18,7 @@ import android.widget.RemoteViews;
  * Liquid-glass study widget. Shows the current rotating card
  * (vocab / flashcard / MCQ / info) from the online content.json.
  * In-widget actions are small corner symbols only: ⇋ flip, MCQ option
- * tap, ✗ জানি না / ✓ জানি, ‹ › prev/next, ⟳ refresh — the main study
+ * tap, ✗ don't know / ✓ know, ‹ › prev/next, ⟳ refresh — the main study
  * text stays big and scrolls inside the widget when long.
  * Tapping the card text opens the app; the widget is resizable
  * to the user's chosen size (default slim 4x2, never full-screen).
@@ -254,14 +254,14 @@ public class WidgetProvider extends AppWidgetProvider {
                 withAlpha(accent & 0x00FFFFFF, symA));
         views.setTextViewText(R.id.widget_know, "✓");
         views.setTextColor(R.id.widget_know, withAlpha(0x7FE0A8, symA));
-        views.setContentDescription(R.id.widget_know, "জানি");
+        views.setContentDescription(R.id.widget_know, "Know");
         views.setTextViewText(R.id.widget_dontknow, "✗");
         views.setTextColor(R.id.widget_dontknow, withAlpha(0xFF9D94, symA));
-        views.setContentDescription(R.id.widget_dontknow, "জানি না");
-        views.setContentDescription(R.id.widget_flip, flipped ? "সামনে" : "উল্টাও");
-        views.setContentDescription(R.id.widget_prev, "আগের কার্ড");
-        views.setContentDescription(R.id.widget_next, "পরের কার্ড");
-        views.setContentDescription(R.id.widget_refresh, "refresh");
+        views.setContentDescription(R.id.widget_dontknow, "Don't know");
+        views.setContentDescription(R.id.widget_flip, flipped ? "Front" : "Flip");
+        views.setContentDescription(R.id.widget_prev, "Previous card");
+        views.setContentDescription(R.id.widget_next, "Next card");
+        views.setContentDescription(R.id.widget_refresh, "Refresh");
         views.setTextColor(R.id.widget_prev,
                 withAlpha(black ? 0x141414 : 0xFFFFFF, symA));
         views.setTextColor(R.id.widget_next,
