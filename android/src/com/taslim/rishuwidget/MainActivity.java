@@ -701,7 +701,8 @@ public class MainActivity extends Activity {
             texts.addView(text(cardItem.label(), 11.5f, GOLD, true));
             texts.addView(text(cardItem.mainText(false), 15.5f, INK,
                     cardItem.id.equals(item.id)));
-            String back = cardItem.isFlippable() ? cardItem.mainText(true)
+            String back = !cardItem.mainText(true).equals(cardItem.mainText(false))
+                    ? cardItem.mainText(true)
                     : cardItem.isMcq() && cardItem.answerIndex >= 0
                     ? "Correct: " + cardItem.options.get(cardItem.answerIndex) : "";
             if (!back.isEmpty()) texts.addView(text(back, 13, MUTED, false));
@@ -732,7 +733,7 @@ public class MainActivity extends Activity {
                 + "2. Tap Widgets.\n"
                 + "3. Choose Rishú Widget and place it on the home screen.\n"
                 + "4. Drag to resize. The small corner symbols do everything: "
-                + "⇋ flip, ✗ don't know, ✓ know, and MCQ answers.",
+                + "✗ don't know, ✓ know, and MCQ answers. Meaning shows automatically.",
                 14.5f, SOFT, false));
         root.addView(sectionCard("how", "📌", "How to add the widget",
                 "Home screen · Widgets · Rishú Widget", howBody));
@@ -941,7 +942,7 @@ public class MainActivity extends Activity {
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setLineSpacing(0, 1.3f);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
         return t;
     }
 

@@ -34,9 +34,9 @@ import java.security.MessageDigest;
  * possible for a normal app). Content/settings already update online
  * via content.json; this covers the APK shell itself.
  *
- * Anti-nag rules: check at most once per 6 hours, never re-download a
- * version already downloaded complete, install prompt at most once
- * per day per version. Offline/failure is silent, app use never blocks.
+ * Checks on every app open (once per process). Anti-nag: never
+ * re-download a version already downloaded complete, install prompt
+ * at most once per day per version. Offline/failure is silent.
  */
 public final class AutoUpdate {
 
@@ -48,17 +48,17 @@ public final class AutoUpdate {
             "https://taslimrishu-17.github.io/rishu-widget/version.json";
     private static final String RAW_URL =
             "https://raw.githubusercontent.com/taslimrishu-17/rishu-widget/main/version.json";
-    private static final long CHECK_EVERY_MS = 6L * 60 * 60 * 1000;
     private static final long PROMPT_EVERY_MS = 24L * 60 * 60 * 1000;
 
     private static volatile boolean running;
+    private static volatile boolean checkedThisProcess;
 
     private AutoUpdate() {}
 
     // ---- pure logic (unit-tested) ----
 
     static boolean shouldCheck(long now, long lastCheck) {
-        return lastCheck <= 0 || now - lastCheck >= CHECK_EVERY_MS;
+        return true; // every app open; once-per-process guard in check()
     }
 
     static boolean isNewer(int remoteCode, int currentCode) {
@@ -74,12 +74,10 @@ public final class AutoUpdate {
     // ---- entry point ----
 
     public static void check(final Activity activity, final Status status) {
-        if (running) return;
+        if (running || checkedThisProcess) return;
+        checkedThisProcess = true;
         final SharedPreferences prefs =
                 activity.getSharedPreferences("auto_update", Context.MODE_PRIVATE);
-        long now = System.currentTimeMillis();
-        if (!shouldCheck(now, prefs.getLong("last_check_ms", 0L))) return;
-        prefs.edit().putLong("last_check_ms", now).apply();
         running = true;
         new Thread(new Runnable() {
             @Override public void run() {

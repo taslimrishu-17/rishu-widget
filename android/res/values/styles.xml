@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:windowBackground">@color/near_black</item>
         <item name="android:statusBarColor">@color/near_black</item>
         <item name="android:navigationBarColor">@color/near_black</item>
@@ -9,6 +10,7 @@
     </style>
 
     <style name="WidgetOption">
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -27,6 +29,7 @@
     </style>
 
     <style name="WidgetButton">
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@drawable/btn_bg</item>
@@ -47,6 +50,7 @@
     <!-- Tiny transparent overlay symbol: no background pill, just
          the glyph, semi-transparent, small touch padding. -->
     <style name="WidgetSymbol">
+        <item name="android:fontFamily">sans-serif</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:background">@android:color/transparent</item>

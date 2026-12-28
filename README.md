@@ -6,7 +6,7 @@ interval (or at scheduled times), so study keeps catching his eye while he
 uses the phone. Ayaz changes `content.json` in this repo and the widget
 updates itself — **no app update needed**.
 
-- App: `com.taslim.rishuwidget`, v1.11, native Java, minSdk 24 / targetSdk 34
+- App: `com.taslim.rishuwidget`, v1.12, native Java, minSdk 24 / targetSdk 34
 - Content: `content.json` in this repo, served by GitHub Pages
   (`https://taslimrishu-17.github.io/rishu-widget/content.json`),
   raw GitHub URL as fallback, last cached copy offline

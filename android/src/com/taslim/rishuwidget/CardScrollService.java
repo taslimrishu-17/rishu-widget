@@ -37,7 +37,7 @@ public class CardScrollService extends RemoteViewsService {
         private List<TextSplit.Block> blocks = new ArrayList<>();
         private int mainColor = Color.WHITE;
         private int softColor = 0xD9FFFFFF;
-        private float mainSp = 30f;
+        private float mainSp = 24f;
         private float subSp = 15f;
 
         Factory(Context context, int widgetId) {
@@ -130,12 +130,12 @@ public class CardScrollService extends RemoteViewsService {
          * by more than 10%, so it can never clip.
          */
         static float mainSpFor(int heightDp, float scale, boolean mcq) {
-            float cap = heightDp <= 80 ? 17f
-                    : heightDp <= 100 ? 19f
-                    : heightDp <= 120 ? 21f
-                    : heightDp <= 140 ? 23f
-                    : heightDp <= 170 ? 26f
-                    : heightDp <= 220 ? 28f : 30f;
+            float cap = heightDp <= 80 ? 16f
+                    : heightDp <= 100 ? 18f
+                    : heightDp <= 120 ? 20f
+                    : heightDp <= 140 ? 21f
+                    : heightDp <= 170 ? 22f
+                    : heightDp <= 220 ? 23f : 24f;
             float sp = Math.min(cap * scale, cap * 1.10f);
             if (mcq) sp = Math.min(sp, heightDp <= 140 ? 18f : 21f);
             return Math.max(13f, sp);

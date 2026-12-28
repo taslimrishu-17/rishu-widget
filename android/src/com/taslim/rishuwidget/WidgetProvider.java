@@ -185,7 +185,7 @@ public class WidgetProvider extends AppWidgetProvider {
 
         // No chrome rows: study text fills the whole widget,
         // tiny transparent symbols overlay the bottom-end corner.
-        float symA = ContentStore.widgetSymbolAlpha(context);
+        float symA = 0.7f * ContentStore.widgetSymbolAlpha(context);
         views.setTextColor(R.id.widget_refresh,
                 withAlpha(black ? 0x141414 : 0xFFFFFF, 0.55f * symA));
 
@@ -198,11 +198,12 @@ public class WidgetProvider extends AppWidgetProvider {
         views.setEmptyView(R.id.widget_scroll, R.id.widget_scroll_empty);
         // Bottom padding inside the scroll area so the last line
         // can scroll clear of the overlay symbols (and MCQ row).
+        int topPad = tiny ? 10 : strip ? 14 : compact ? 20 : 28;
         views.setViewPadding(R.id.widget_scroll,
-                dp(density, 14), dp(density, 7), dp(density, 14),
-                dp(density, item.isMcq() ? 76 : 30));
+                dp(density, 16), dp(density, topPad), dp(density, 16),
+                dp(density, item.isMcq() ? 76 : 34));
 
-        float btnSp = tiny ? 11.5f : strip ? 12.5f : 13f;
+        float btnSp = tiny ? 10.5f : strip ? 11f : 11.5f;
         int btnPadH = dp(density, 7);
         int btnPadV = dp(density, 4);
         int[] btnIds = {R.id.widget_prev, R.id.widget_dontknow,

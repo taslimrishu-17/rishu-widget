@@ -10,7 +10,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 OUT="${OUT:-$HOME/workspace/rishu-widget-apk}"
 KS="${KS:-$OUT/rishuwidget.keystore}"
 KS_PASS_FILE="${KS_PASS_FILE:-$OUT/keystore-password.txt}"
-APK="$OUT/Rishu-Widget-v1.11.apk"
+APK="$OUT/Rishu-Widget-v1.12.apk"
 
 rm -rf "$OUT/build"
 mkdir -p "$OUT/build/gen" "$OUT/build/classes" "$OUT/build/dex"
