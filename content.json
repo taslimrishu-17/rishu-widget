@@ -3,7 +3,7 @@
   "intervalMinutes": 15,
   "settings": {
     "intervalMinutes": 15,
-    "category": "Vocabulary",
+    "category": "সব",
     "shuffle": true,
     "opacity": "medium",
     "accent": "wallpaper",
@@ -622,6 +622,2416 @@
       "meaning": "",
       "synonym": "",
       "antonym": "doubtful, ambiguous, unsure",
+      "example": ""
+    },
+    {
+      "id": "u1",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রগতি — প্র (প্রকৃষ্ট/সম্যক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u2",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রভাব — প্র (প্রকৃষ্ট/সম্যক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u3",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রচলন — প্র (প্রকৃষ্ট/সম্যক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u4",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রস্ফুটিত — প্র (প্রকৃষ্ট/সম্যক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u5",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রকৃষ্ট — প্র (উৎকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u6",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রজ্ঞা — প্র (উৎকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u7",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রভাত — প্র (উৎকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u8",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রসিদ্ধ — প্র (খ্যাতি)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u9",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতাপ — প্র (খ্যাতি)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u10",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রভাব — প্র (খ্যাতি)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u11",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রগাঢ় — প্র (আধিক্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u12",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রচার — প্র (আধিক্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u13",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রসার — প্র (আধিক্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u14",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রবল — প্র (আধিক্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u15",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রবেশ — প্র (গতি / ক্রিয়া)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u16",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রস্থান — প্র (গতি / ক্রিয়া)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u17",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রজনন — প্র (গতি / ক্রিয়া)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u18",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রপৌত্র — প্র (ধারা-পরম্পরা বা অনুগামিত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u19",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রশাখা — প্র (ধারা-পরম্পরা বা অনুগামিত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u20",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রশিষ্য — প্র (ধারা-পরম্পরা বা অনুগামিত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u21",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রজন্ম — প্র (ধারা-পরম্পরা বা অনুগামিত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u22",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরাকাষ্ঠা — পরা (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u23",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরাক্রান্ত — পরা (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u24",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরায়ণ — পরা (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u25",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরাজয় — পরা (বিপরীত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u26",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরাভব — পরা (বিপরীত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u27",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরাহত — পরা (বিপরীত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u28",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপমান — অপ (বিপরীত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u29",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপকার — অপ (বিপরীত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u30",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপচয় — অপ (বিপরীত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u31",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপবাদ — অপ (বিপরীত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u32",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপসংস্কৃতি — অপ (মন্দ, নিকৃষ্ট)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u33",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপকর্ম — অপ (মন্দ, নিকৃষ্ট)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u34",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপসৃষ্টি — অপ (মন্দ, নিকৃষ্ট)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u35",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপযশ — অপ (মন্দ, নিকৃষ্ট)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u36",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপসারণ — অপ (স্থানান্তর)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u37",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপহরণ — অপ (স্থানান্তর)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u38",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপনোদন — অপ (স্থানান্তর)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u39",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপমৃত্যু — অপ (বিকৃত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u40",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপব্যাখ্যা — অপ (বিকৃত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u41",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপভ্রংশ — অপ (বিকৃত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u42",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সম্পূর্ণ — সম্ (সম্যক রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u43",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সমৃদ্ধ — সম্ (সম্যক রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u44",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সমাদর — সম্ (সম্যক রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u45",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সংগঠন — সম্ (সম্যক রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u46",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সংবাদ — সম্ (সম্যক রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u47",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সংযম — সম্ (সম্যক রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u48",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সম্মুখ — সম্ (সম্মুখে বা অভিমুখে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u49",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সমাগত — সম্ (সম্মুখে বা অভিমুখে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u50",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিবৃত্তি — নি (নিষেধ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u51",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিবারণ — নি (নিষেধ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u52",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিদাঘ — নি (আতিশয্য বা অতিশয়)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u53",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিদারুণ — নি (আতিশয্য বা অতিশয়)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u54",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিকষ — নি (আতিশয্য বা অতিশয়)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u55",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিষ্কলুষ — নি (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u56",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিষ্কাম — নি (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u57",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবজ্ঞা — অব (হীনতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u58",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবমাননা — অব (হীনতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u59",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবহেলা — অব (হীনতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u60",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবরোধ — অব (সম্যকভাবে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u61",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবগাহন — অব (সম্যকভাবে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u62",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবগত — অব (সম্যকভাবে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u63",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবতরণ — অব (নিম্নে/ অধোমুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u64",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবরোহণ — অব (নিম্নে/ অধোমুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u65",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবলুণ্ঠন — অব (নিম্নে/ অধোমুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u66",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবশেষ — অব (অল্পতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u67",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবসান — অব (অল্পতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u68",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অবেলা — অব (অল্পতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u69",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুগমন — অনু (পশ্চাৎ, পিছনে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u70",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুগামী — অনু (পশ্চাৎ, পিছনে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u71",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুশোচনা — অনু (পশ্চাৎ, পিছনে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u72",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুজ — অনু (পশ্চাৎ, পিছনে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u73",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুচর — অনু (পশ্চাৎ, পিছনে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u74",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুতাপ — অনু (পশ্চাৎ, পিছনে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u75",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুকরণ — অনু (পশ্চাৎ, পিছনে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u76",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুরূপ — অনু (সাদৃশ্য, তুল্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u77",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুবাদ — অনু (সাদৃশ্য, তুল্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u78",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুকার — অনু (সাদৃশ্য, তুল্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u79",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুক্ষণ — অনু (পৌনঃপুন)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u80",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুদিন — অনু (পৌনঃপুন)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u81",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুশীলন — অনু (পৌনঃপুন)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u82",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুকূল — অনু (সঙ্গে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u83",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অনুকম্পা — অনু (সঙ্গে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u84",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিরক্ষর — নির (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u85",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নির্জীব — নির (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u86",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নীরব — নির (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u87",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিরহঙ্কার — নির (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u88",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিরাশ্রয় — নির (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u89",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নির্ধন — নির (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u90",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিরন্ন — নির (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u91",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নির্ধারণ — নির (নিশ্চয়)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u92",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নির্ণয় — নির (নিশ্চয়)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u93",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নির্ভর — নির (নিশ্চয়)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u94",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নির্গত — নির (বাহির/বহির্মুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u95",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নিঃসরণ — নির (বাহির/বহির্মুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u96",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "নির্বাসন — নির (বাহির/বহির্মুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u97",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "দুর্ভাগ্য — দুর (মন্দ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u98",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "দুর্দশা — দুর (মন্দ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u99",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "দুর্নাম — দুর (মন্দ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u100",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "দুর্লভ — দুর (কষ্টসাধ্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u101",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "দুর্গম — দুর (কষ্টসাধ্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u102",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "দূরতিক্রম্য — দুর (কষ্টসাধ্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u103",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিধৃত — বি (বিশেষ রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u104",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিশুদ্ধ — বি (বিশেষ রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u105",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিজ্ঞান — বি (বিশেষ রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u106",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিদগ্ধ — বি (বিশেষ রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u107",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিশুষ্ক — বি (বিশেষ রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u108",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিচিত্র — বি (বিশেষ রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u109",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিনিদ্র — বি (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u110",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিবর্ণ — বি (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u111",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিফল — বি (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u112",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিশৃঙ্খল — বি (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u113",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিবস্ত্র — বি (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u114",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিদেহ — বি (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u115",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিতৃষ্ণা — বি (অভাব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u116",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিচরণ — বি (গতি)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u117",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিক্ষেপ — বি (গতি)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u118",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিকার — বি (অপ্রকৃতস্থ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u119",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "বিপর্যয় — বি (অপ্রকৃতস্থ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u120",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুকণ্ঠ — সু (উত্তম বা চমৎকার)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u121",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুকৃতি — সু (উত্তম বা চমৎকার)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u122",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুচরিত্র — সু (উত্তম বা চমৎকার)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u123",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুপ্রিয় — সু (উত্তম বা চমৎকার)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u124",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুনীল — সু (উত্তম বা চমৎকার)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u125",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুকৌশল — সু (উত্তম বা চমৎকার)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u126",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুগম — সু (সহজ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u127",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুসাধ্য — সু (সহজ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u128",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুলভ — সু (সহজ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u129",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুচতুর — সু (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u130",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুকঠিন — সু (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u131",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুধীর — সু (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u132",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুনিপুণ — সু (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u133",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুতীক্ষ্ণ — সু (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u134",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুকৌশল — সু (চমৎকার)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u135",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "সুদিন — সু (চমৎকার)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u136",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উৎক্ষেপণ — উৎ (ঊর্ধ্বমুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u137",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উদ্যম — উৎ (ঊর্ধ্বমুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u138",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উন্নতি — উৎ (ঊর্ধ্বমুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u139",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উৎক্ষিপ্ত — উৎ (ঊর্ধ্বমুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u140",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উদ্গ্রীব — উৎ (ঊর্ধ্বমুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u141",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উত্তোলন — উৎ (ঊর্ধ্বমুখিতা)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u142",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উচ্ছেদ — উৎ (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u143",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উত্তপ্ত — উৎ (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u144",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উৎফুল্ল — উৎ (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u145",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উৎসুক — উৎ (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u146",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উৎপীড়ন — উৎ (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u147",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উৎপাদন — উৎ (প্রস্তুতি বা বিকাশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u148",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উচ্চারণ — উৎ (প্রস্তুতি বা বিকাশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u149",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উত্তীর্ণ — উৎ (প্রস্তুতি বা বিকাশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u150",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উচ্ছৃঙ্খল — উৎ (অপকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u151",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উৎকট — উৎ (অপকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u152",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উৎকোচ — উৎ (অপকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u153",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উদ্বত — উৎ (অপকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u154",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উৎপাত — উৎ (অপকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u155",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উচ্ছন্ন — উৎ (অপকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u156",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উদ্বাস্তু — উৎ (পরিত্যক্ত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u157",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অধিকার — অধি (আধিপত্য, কর্তৃত্ব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u158",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অধিপতি — অধি (আধিপত্য, কর্তৃত্ব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u159",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অধিবাসী — অধি (আধিপত্য, কর্তৃত্ব)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u160",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অধিরোহণ — অধি (উপর)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u161",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অধিষ্ঠান — অধি (উপর)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u162",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অধিত্যকা — অধি (উপর)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u163",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অধিকার — অধি (ব্যাপ্তি)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u164",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অধিবাস — অধি (ব্যাপ্তি)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u165",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অধিগত — অধি (ব্যাপ্তি)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u166",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিপক্ব — পরি (বিশেষ রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u167",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিপূর্ণ — পরি (বিশেষ রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u168",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিবর্তন — পরি (বিশেষ রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u169",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিশেষ — পরি (শেষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u170",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিশোধ — পরি (শেষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u171",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিসমাপ্তি — পরি (শেষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u172",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিশ্রান্ত — পরি (সম্যক রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u173",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরীক্ষা — পরি (সম্যক রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u174",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিমাণ — পরি (সম্যক রূপে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u175",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিক্রমণ — পরি (চতুর্দিক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u176",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিমণ্ডল — পরি (চতুর্দিক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u177",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিভ্রমণ — পরি (চতুর্দিক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u178",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিবৃত — পরি (চতুর্দিক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u179",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিবেশ — পরি (চতুর্দিক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u180",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিবার — পরি (চতুর্দিক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u181",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিপন্থী — পরি (বিরুদ্ধ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u182",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "পরিহার — পরি (বিরুদ্ধ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u183",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিধ্বনি — প্রতি (তুল্য, সদৃশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u184",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিমূর্তি — প্রতি (তুল্য, সদৃশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u185",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিচ্ছায়া — প্রতি (তুল্য, সদৃশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u186",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিকৃতি — প্রতি (তুল্য, সদৃশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u187",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিনিধি — প্রতি (তুল্য, সদৃশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u188",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিমা — প্রতি (তুল্য, সদৃশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u189",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিবাদ — প্রতি (বিরোধ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u190",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিদ্বন্দ্বী — প্রতি (বিরোধ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u191",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিবিধান — প্রতি (বিরোধ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u192",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিদিন — প্রতি (পৌনঃপুন)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u193",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিমাস — প্রতি (পৌনঃপুন)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u194",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিগ্রাম — প্রতি (পৌনঃপুন)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u195",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিঘাত — প্রতি (অনুরূপ কাজ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u196",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রতিদান — প্রতি (অনুরূপ কাজ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u197",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "প্রত্যুপকার — প্রতি (অনুরূপ কাজ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u198",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপকূল — উপ (নিকট, সামীপ্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u199",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপকণ্ঠ — উপ (নিকট, সামীপ্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u200",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপনগর — উপ (নিকট, সামীপ্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u201",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপদ্বীপ — উপ (সদৃশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u202",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপবন — উপ (সদৃশ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u203",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপগ্রহ — উপ (ক্ষুদ্র)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u204",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপসাগর — উপ (ক্ষুদ্র)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u205",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপনেতা — উপ (ক্ষুদ্র)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u206",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপদেবতা — উপ (মন্দ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u207",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপজীবী — উপ (মন্দ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u208",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপপতি — উপ (মন্দ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u209",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপনয়ন — উপ (বিশেষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u210",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "উপভোগ — উপ (বিশেষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u211",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিজ্ঞ — অভি (সম্যক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u212",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিব্যক্তি — অভি (সম্যক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u213",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিভূত — অভি (সম্যক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u214",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিজাত — অভি (উত্তম, উৎকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u215",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিরাম — অভি (উত্তম, উৎকর্ষ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u216",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিযান — অভি (গমন)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u217",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিসার — অভি (গমন)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u218",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিবাসন — অভি (গমন)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u219",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিমুখ — অভি (সম্মুখ বা দিক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u220",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিবাদন — অভি (সম্মুখ বা দিক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u221",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অভিনন্দন — অভি (সম্মুখ বা দিক)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u222",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিকায় — অতি (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u223",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অত্যাচার — অতি (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u224",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিশয় — অতি (আতিশয্য)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u225",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিমানব — অতি (অতিক্রম)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u226",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিপ্রাকৃত — অতি (অতিক্রম)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u227",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিবৃষ্টি — অতি (অধিক/ অতিরিক্ত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u228",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিভক্তি — অতি (অধিক/ অতিরিক্ত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u229",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিচালাক — অতি (অধিক/ অতিরিক্ত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u230",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিক্রম — অতি (পার হওয়া)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u231",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিক্রান্ত — অতি (পার হওয়া)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u232",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অতিলৌকিক — অতি (স্বাভাবিকতার বাহিরে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u233",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "আকণ্ঠ — আ (পর্যন্ত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u234",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "আমরণ — আ (পর্যন্ত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u235",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "আসমুদ্র — আ (পর্যন্ত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u236",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "আরক্ত — আ (ঈষৎ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u237",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "আভাস — আ (ঈষৎ)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u238",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "আদান — আ (বিপরীত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u239",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "আগমন — আ (বিপরীত)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u240",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপিনিহিতি — অপি (ব্যাকরণের সূত্র সামীপ্য বা নিকটে অর্থে)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
+      "example": ""
+    },
+    {
+      "id": "u241",
+      "type": "vocab",
+      "category": "উপসর্গ",
+      "word": "অপিচ — অপি (আরও)",
+      "meaning": "",
+      "synonym": "",
+      "antonym": "",
       "example": ""
     }
   ]
