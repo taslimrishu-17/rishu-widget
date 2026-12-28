@@ -414,18 +414,19 @@ public final class ContentStore {
         return "medium".equals(s) ? 50 : 36;
     }
 
-    /** mix/leaf/bubble/petal/blob falling shape, null when invalid. */
+    /** mix/leaf/bubble/petal/flower shape (blob = flower), null invalid. */
     public static String normalizeFallShape(String v) {
         if (v == null) return null;
         v = v.trim().toLowerCase();
         if (v.equals("mix") || v.equals("leaf") || v.equals("bubble")
-                || v.equals("petal") || v.equals("blob")) return v;
+                || v.equals("petal") || v.equals("flower")) return v;
+        if (v.equals("blob")) return "flower";
         return null;
     }
 
     /** Resolves "mix" to one concrete shape by index 0-3. */
     public static String pickFallShape(String shape, int index) {
-        String[] shapes = {"leaf", "bubble", "petal", "blob"};
+        String[] shapes = {"leaf", "bubble", "petal", "flower"};
         String s = normalizeFallShape(shape);
         if (s == null || s.equals("mix")) {
             return shapes[Math.abs(index) % shapes.length];
@@ -814,7 +815,7 @@ public final class ContentStore {
         return clampFallMaxCards(remote == null ? 1 : remote);
     }
 
-    /** Falling shape: mix (default) or leaf/bubble/petal/blob. */
+    /** Falling shape: mix (default) or leaf/bubble/petal/flower. */
     public static String fallShape(Context ctx) {
         String remote = remoteSettings(ctx).fallShape;
         String shape = normalizeFallShape(remote);

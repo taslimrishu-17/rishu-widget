@@ -31,7 +31,7 @@ import java.util.Random;
 /**
  * Falling study items: every fallIntervalSeconds (remote setting,
  * default 60s) a small translucent shape — leaf, bubble, petal or
- * blob (fallShape, default mix) — with short study text inside it
+ * flower (fallShape, default mix) — with short study text inside it
  * drops simply from the top of the screen down over whatever app is
  * in use (Facebook, video, chat), swaying/fluttering as it falls,
  * 1 at a time (sometimes 2), never a constant rain. Tapping the
