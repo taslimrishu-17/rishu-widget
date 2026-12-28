@@ -1,0 +1,474 @@
+package com.taslim.rishuwidget;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Online study content + local study state.
+ *
+ * Content is fetched from GitHub Pages (cache-busted), falling back to
+ * the raw GitHub URL, then the last cached copy, then a bundled sample
+ * set. Ayaz edits content.json in the repo; widgets pick it up with no
+ * app update. জানি/জানি না marks, flip/MCQ state, category filter,
+ * shuffle and appearance settings live in SharedPreferences.
+ */
+public final class ContentStore {
+
+    public static final String PAGES_URL =
+            "https://taslimrishu-17.github.io/rishu-widget/content.json";
+    public static final String RAW_URL =
+            "https://raw.githubusercontent.com/taslimrishu-17/rishu-widget/main/content.json";
+
+    private static final String PREFS = "rishu_widget";
+    private static final String KEY_JSON = "cached_json";
+    private static final String KEY_FETCHED_AT = "fetched_at_ms";
+    private static final String KEY_OFFSET = "manual_offset";
+    private static final String KEY_OFFSET_SET = "manual_offset_set_ms";
+    private static final String KEY_INTERVAL_OVERRIDE = "interval_override_min";
+    private static final String KEY_TEXT_COLOR = "widget_text_color";
+    private static final String KEY_TEXT_SIZE = "widget_text_size";
+    private static final String KEY_ACCENT = "accent";
+    private static final String KEY_OPACITY = "panel_opacity";
+    private static final String KEY_CATEGORY = "category_filter";
+    private static final String KEY_SHUFFLE = "shuffle";
+    private static final String KEY_KNOW = "know_map";
+    private static final String KEY_FLIPPED_ID = "flipped_card_id";
+    private static final String KEY_ANSWERED_ID = "answered_card_id";
+    private static final String KEY_ANSWERED_CHOICE = "answered_choice";
+    private static final String KEY_PINNED_ID = "pinned_card_id";
+    private static final String KEY_PINNED_UNTIL = "pinned_until_ms";
+    private static final String KEY_MCQ_ATTEMPTS = "mcq_attempts";
+    private static final String KEY_MCQ_CORRECT = "mcq_correct";
+    private static final String KEY_SCORED_KEY = "mcq_scored_key";
+
+    public static final int KNOW = 1;
+    public static final int DONT_KNOW = -1;
+
+    /** Bundled sample set (mirrors the repo content.json). */
+    public static final String DEFAULT_JSON =
+            "{\"version\":1,\"intervalMinutes\":15,\"items\":["
+            + "{\"id\":\"sample-info\",\"type\":\"info\",\"category\":\"তথ্য\","
+            + "\"title\":\"আসসালামু আলাইকুম\","
+            + "\"body\":\"এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।\"},"
+            + "{\"id\":\"sample-vocab-diligent\",\"type\":\"vocab\",\"category\":\"Vocabulary\","
+            + "\"word\":\"Diligent\",\"meaning\":\"পরিশ্রমী\","
+            + "\"synonym\":\"Hardworking\",\"antonym\":\"Lazy\","
+            + "\"example\":\"He is diligent in his studies.\"},"
+            + "{\"id\":\"sample-vocab-abundant\",\"type\":\"vocab\",\"category\":\"Vocabulary\","
+            + "\"word\":\"Abundant\",\"meaning\":\"প্রচুর\","
+            + "\"synonym\":\"Plentiful\",\"antonym\":\"Scarce\","
+            + "\"example\":\"The river has abundant water.\"},"
+            + "{\"id\":\"sample-vocab-candid\",\"type\":\"vocab\",\"category\":\"Vocabulary\","
+            + "\"word\":\"Candid\",\"meaning\":\"অকপট, স্পষ্টবাদী\","
+            + "\"synonym\":\"Frank\",\"antonym\":\"Dishonest\","
+            + "\"example\":\"She gave a candid answer.\"},"
+            + "{\"id\":\"sample-flash-synonym\",\"type\":\"flashcard\",\"category\":\"Flashcard\","
+            + "\"front\":\"Synonym মানে কী?\","
+            + "\"back\":\"সমার্থক শব্দ — একই বা কাছাকাছি অর্থের শব্দ।\"},"
+            + "{\"id\":\"sample-flash-antonym\",\"type\":\"flashcard\",\"category\":\"Flashcard\","
+            + "\"front\":\"Antonym মানে কী?\","
+            + "\"back\":\"বিপরীতার্থক শব্দ — উল্টো অর্থের শব্দ।\"},"
+            + "{\"id\":\"sample-mcq-joyful\",\"type\":\"mcq\",\"category\":\"MCQ\","
+            + "\"question\":\"Which word means ‘very happy’?\","
+            + "\"options\":[\"Sad\",\"Joyful\",\"Tired\",\"Angry\"],\"answerIndex\":1,"
+            + "\"explanation\":\"Joyful মানে খুব আনন্দিত।\"},"
+            + "{\"id\":\"sample-mcq-rapid\",\"type\":\"mcq\",\"category\":\"MCQ\","
+            + "\"question\":\"‘Rapid’ শব্দের অর্থ কোনটি?\","
+            + "\"options\":[\"ধীর\",\"দ্রুত\",\"নরম\",\"ভারী\"],\"answerIndex\":1,"
+            + "\"explanation\":\"Rapid মানে দ্রুত।\"}"
+            + "]}";
+
+    public static final class Content {
+        public final int intervalMinutes;
+        public final List<Rotation.Item> items;
+
+        Content(int intervalMinutes, List<Rotation.Item> items) {
+            this.intervalMinutes = intervalMinutes;
+            this.items = items;
+        }
+
+        public List<String> categories() {
+            Set<String> set = new LinkedHashSet<>();
+            for (Rotation.Item item : items) {
+                if (!item.category.isEmpty()) set.add(item.category);
+            }
+            return new ArrayList<>(set);
+        }
+    }
+
+    /** A resolved "what is showing now" snapshot. */
+    public static final class Now {
+        public final Content content;
+        public final List<Rotation.Item> eligible;
+        public final Rotation.Result result;
+        public final Rotation.Item item;
+
+        Now(Content content, List<Rotation.Item> eligible,
+            Rotation.Result result, Rotation.Item item) {
+            this.content = content;
+            this.eligible = eligible;
+            this.result = result;
+            this.item = item;
+        }
+    }
+
+    private ContentStore() {}
+
+    private static SharedPreferences prefs(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    // ---------------- content load / fetch ----------------
+
+    public static Content load(Context ctx) {
+        String cached = prefs(ctx).getString(KEY_JSON, null);
+        Content c = cached == null ? null : parse(cached);
+        if (c == null) c = parse(DEFAULT_JSON);
+        return c;
+    }
+
+    public static long lastFetchedAt(Context ctx) {
+        return prefs(ctx).getLong(KEY_FETCHED_AT, 0L);
+    }
+
+    /** Blocking fetch — background thread only. */
+    public static boolean fetch(Context ctx) {
+        String bust = "?t=" + System.currentTimeMillis();
+        String json = download(PAGES_URL + bust);
+        if (json == null || parse(json) == null) json = download(RAW_URL + bust);
+        if (json == null || parse(json) == null) return false;
+        prefs(ctx).edit()
+                .putString(KEY_JSON, json)
+                .putLong(KEY_FETCHED_AT, System.currentTimeMillis())
+                .apply();
+        return true;
+    }
+
+    private static String download(String urlStr) {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(urlStr).openConnection();
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
+            conn.setRequestProperty("Cache-Control", "no-cache");
+            conn.setRequestProperty("User-Agent", "RishuWidget/1.0");
+            if (conn.getResponseCode() != 200) return null;
+            InputStream in = conn.getInputStream();
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8));
+            StringBuilder b = new StringBuilder();
+            char[] buf = new char[4096];
+            int n;
+            while ((n = reader.read(buf)) > 0) {
+                b.append(buf, 0, n);
+                if (b.length() > 1024 * 1024) return null;
+            }
+            reader.close();
+            return b.toString();
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    /** Parses content.json; null when invalid or empty. */
+    public static Content parse(String json) {
+        try {
+            JSONObject root = new JSONObject(json);
+            int interval = root.optInt("intervalMinutes", 15);
+            JSONArray arr = root.getJSONArray("items");
+            List<Rotation.Item> items = new ArrayList<>();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                Rotation.Item item = new Rotation.Item();
+                item.type = o.optString("type", "info").trim().toLowerCase();
+                if (!item.type.equals("vocab") && !item.type.equals("flashcard")
+                        && !item.type.equals("mcq")) {
+                    item.type = "info";
+                }
+                item.category = o.optString("category", "").trim();
+                item.title = o.optString("title", "").trim();
+                item.body = o.optString("body", "").trim();
+                item.word = o.optString("word", "").trim();
+                item.meaning = o.optString("meaning", "").trim();
+                item.synonym = o.optString("synonym", "").trim();
+                item.antonym = o.optString("antonym", "").trim();
+                item.example = o.optString("example", "").trim();
+                item.front = o.optString("front", "").trim();
+                item.back = o.optString("back", "").trim();
+                item.question = o.optString("question", "").trim();
+                item.explanation = o.optString("explanation", "").trim();
+                item.answerIndex = o.optInt("answerIndex", -1);
+                JSONArray opts = o.optJSONArray("options");
+                if (opts != null) {
+                    for (int j = 0; j < opts.length(); j++) {
+                        item.options.add(opts.optString(j, "").trim());
+                    }
+                }
+                item.timeMinutes = parseTime(o.optString("time", ""));
+                // Fallbacks so a half-filled card still shows something.
+                if (item.type.equals("vocab") && item.word.isEmpty()) item.word = item.title;
+                if (item.type.equals("vocab") && item.meaning.isEmpty()) item.meaning = item.body;
+                if (item.type.equals("flashcard") && item.front.isEmpty()) item.front = item.title;
+                if (item.type.equals("flashcard") && item.back.isEmpty()) item.back = item.body;
+                if (item.type.equals("mcq") && item.question.isEmpty()) item.question = item.title;
+                if (item.mainText(false).isEmpty() && item.title.isEmpty()) continue;
+                String id = o.optString("id", "").trim();
+                item.id = id.isEmpty() ? "h" + Integer.toHexString(
+                        (item.type + "|" + item.mainText(false) + "|" + item.mainText(true))
+                                .hashCode()) : id;
+                items.add(item);
+            }
+            if (items.isEmpty()) return null;
+            return new Content(interval, items);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    static int parseTime(String t) {
+        if (t == null) return -1;
+        t = t.trim();
+        int colon = t.indexOf(':');
+        if (colon < 0) return -1;
+        try {
+            int h = Integer.parseInt(t.substring(0, colon).trim());
+            int m = Integer.parseInt(t.substring(colon + 1).trim());
+            if (h < 0 || h > 23 || m < 0 || m > 59) return -1;
+            return h * 60 + m;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    // ---------------- current card ----------------
+
+    /** Items after the category filter (falls back to all when empty). */
+    public static List<Rotation.Item> eligible(Context ctx, Content content) {
+        String filter = categoryFilter(ctx);
+        if (filter.isEmpty()) return content.items;
+        List<Rotation.Item> out = new ArrayList<>();
+        for (Rotation.Item item : content.items) {
+            if (filter.equals(item.category)) out.add(item);
+        }
+        return out.isEmpty() ? content.items : out;
+    }
+
+    public static Now now(Context ctx) {
+        Content content = load(ctx);
+        List<Rotation.Item> eligible = eligible(ctx, content);
+        List<Integer> weights = new ArrayList<>();
+        for (Rotation.Item item : eligible) {
+            int k = knowState(ctx, item.id);
+            weights.add(k == DONT_KNOW ? 3 : k == KNOW ? 1 : 2);
+        }
+        int interval = Rotation.effectiveInterval(
+                content.intervalMinutes, intervalOverride(ctx));
+        Rotation.Result result = Rotation.compute(eligible, weights, shuffle(ctx),
+                interval, manualOffset(ctx), manualOffsetSetAt(ctx),
+                System.currentTimeMillis());
+
+        // A pinned card (tapped in the app list) wins until it expires.
+        String pinnedId = prefs(ctx).getString(KEY_PINNED_ID, "");
+        long pinnedUntil = prefs(ctx).getLong(KEY_PINNED_UNTIL, 0L);
+        if (!pinnedId.isEmpty() && System.currentTimeMillis() < pinnedUntil) {
+            for (int i = 0; i < eligible.size(); i++) {
+                if (pinnedId.equals(eligible.get(i).id)) {
+                    result = new Rotation.Result(i, i + 1, eligible.size(),
+                            result.nextChangeMs, result.scheduled, result.slot);
+                    break;
+                }
+            }
+        }
+        return new Now(content, eligible, result, eligible.get(result.index));
+    }
+
+    public static void pin(Context ctx, String cardId, long untilMs) {
+        prefs(ctx).edit().putString(KEY_PINNED_ID, cardId)
+                .putLong(KEY_PINNED_UNTIL, untilMs).apply();
+    }
+
+    public static void clearPin(Context ctx) {
+        prefs(ctx).edit().remove(KEY_PINNED_ID).remove(KEY_PINNED_UNTIL).apply();
+    }
+
+    // ---------------- study state ----------------
+
+    public static int knowState(Context ctx, String cardId) {
+        try {
+            JSONObject map = new JSONObject(prefs(ctx).getString(KEY_KNOW, "{}"));
+            return map.optInt(cardId, 0);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    public static void setKnowState(Context ctx, String cardId, int state) {
+        try {
+            JSONObject map = new JSONObject(prefs(ctx).getString(KEY_KNOW, "{}"));
+            if (state == 0) map.remove(cardId);
+            else map.put(cardId, state);
+            prefs(ctx).edit().putString(KEY_KNOW, map.toString()).apply();
+        } catch (Exception e) {
+            // ignore: a lost mark is not fatal
+        }
+    }
+
+    /** counts = {জানি, জানি না, বাকি} over the given items. */
+    public static int[] progress(Context ctx, List<Rotation.Item> items) {
+        int know = 0, dont = 0;
+        for (Rotation.Item item : items) {
+            int s = knowState(ctx, item.id);
+            if (s == KNOW) know++;
+            else if (s == DONT_KNOW) dont++;
+        }
+        return new int[]{know, dont, items.size() - know - dont};
+    }
+
+    public static boolean isFlipped(Context ctx, String cardId) {
+        return cardId.equals(prefs(ctx).getString(KEY_FLIPPED_ID, ""));
+    }
+
+    public static void toggleFlip(Context ctx, String cardId) {
+        prefs(ctx).edit().putString(KEY_FLIPPED_ID,
+                isFlipped(ctx, cardId) ? "" : cardId).apply();
+    }
+
+    public static void clearFlip(Context ctx) {
+        prefs(ctx).edit().remove(KEY_FLIPPED_ID).apply();
+    }
+
+    /** Chosen MCQ option for this card, or -1 when unanswered. */
+    public static int answeredChoice(Context ctx, String cardId) {
+        if (!cardId.equals(prefs(ctx).getString(KEY_ANSWERED_ID, ""))) return -1;
+        return prefs(ctx).getInt(KEY_ANSWERED_CHOICE, -1);
+    }
+
+    public static void answerMcq(Context ctx, Rotation.Item item, int choice, long slot) {
+        SharedPreferences p = prefs(ctx);
+        String scoreKey = item.id + "@" + slot;
+        SharedPreferences.Editor e = p.edit()
+                .putString(KEY_ANSWERED_ID, item.id)
+                .putInt(KEY_ANSWERED_CHOICE, choice);
+        if (!scoreKey.equals(p.getString(KEY_SCORED_KEY, ""))) {
+            e.putString(KEY_SCORED_KEY, scoreKey)
+                    .putInt(KEY_MCQ_ATTEMPTS, p.getInt(KEY_MCQ_ATTEMPTS, 0) + 1)
+                    .putInt(KEY_MCQ_CORRECT, p.getInt(KEY_MCQ_CORRECT, 0)
+                            + (choice == item.answerIndex ? 1 : 0));
+        }
+        e.apply();
+        // Answering also teaches the rotation: right = জানি, wrong = জানি না.
+        setKnowState(ctx, item.id, choice == item.answerIndex ? KNOW : DONT_KNOW);
+    }
+
+    public static int mcqAttempts(Context ctx) {
+        return prefs(ctx).getInt(KEY_MCQ_ATTEMPTS, 0);
+    }
+
+    public static int mcqCorrect(Context ctx) {
+        return prefs(ctx).getInt(KEY_MCQ_CORRECT, 0);
+    }
+
+    // ---------------- settings ----------------
+
+    public static int manualOffset(Context ctx) {
+        return prefs(ctx).getInt(KEY_OFFSET, 0);
+    }
+
+    public static long manualOffsetSetAt(Context ctx) {
+        return prefs(ctx).getLong(KEY_OFFSET_SET, 0L);
+    }
+
+    public static void bumpManualOffset(Context ctx, int delta) {
+        clearPin(ctx);
+        clearFlip(ctx);
+        prefs(ctx).edit()
+                .putInt(KEY_OFFSET, manualOffset(ctx) + delta)
+                .putLong(KEY_OFFSET_SET, System.currentTimeMillis())
+                .apply();
+    }
+
+    public static int intervalOverride(Context ctx) {
+        return prefs(ctx).getInt(KEY_INTERVAL_OVERRIDE, 0);
+    }
+
+    public static void setIntervalOverride(Context ctx, int minutes) {
+        prefs(ctx).edit().putInt(KEY_INTERVAL_OVERRIDE, minutes).apply();
+    }
+
+    public static String categoryFilter(Context ctx) {
+        return prefs(ctx).getString(KEY_CATEGORY, "");
+    }
+
+    public static void setCategoryFilter(Context ctx, String category) {
+        clearPin(ctx);
+        clearFlip(ctx);
+        prefs(ctx).edit().putString(KEY_CATEGORY, category == null ? "" : category).apply();
+    }
+
+    public static boolean shuffle(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_SHUFFLE, true);
+    }
+
+    public static void setShuffle(Context ctx, boolean on) {
+        prefs(ctx).edit().putBoolean(KEY_SHUFFLE, on).apply();
+    }
+
+    public static boolean textIsBlack(Context ctx) {
+        return "black".equals(prefs(ctx).getString(KEY_TEXT_COLOR, "white"));
+    }
+
+    public static void setTextBlack(Context ctx, boolean black) {
+        prefs(ctx).edit().putString(KEY_TEXT_COLOR, black ? "black" : "white").apply();
+    }
+
+    public static String textSize(Context ctx) {
+        return prefs(ctx).getString(KEY_TEXT_SIZE, "M");
+    }
+
+    public static void setTextSize(Context ctx, String size) {
+        prefs(ctx).edit().putString(KEY_TEXT_SIZE, size).apply();
+    }
+
+    /** Accent preset name: wallpaper (sky), gold, mint, violet, rose. */
+    public static String accent(Context ctx) {
+        return prefs(ctx).getString(KEY_ACCENT, "wallpaper");
+    }
+
+    public static void setAccent(Context ctx, String accent) {
+        prefs(ctx).edit().putString(KEY_ACCENT, accent).apply();
+    }
+
+    public static int accentColor(Context ctx) {
+        String a = accent(ctx);
+        if ("gold".equals(a)) return 0xFFE8B06D;
+        if ("mint".equals(a)) return 0xFF7FE0C3;
+        if ("violet".equals(a)) return 0xFFB79CFF;
+        if ("rose".equals(a)) return 0xFFFF9DB4;
+        return 0xFF8FCBF2; // wallpaper sky blue
+    }
+
+    /** Panel opacity step: 0, 25, 50 or 75 (percent glass). */
+    public static int panelOpacity(Context ctx) {
+        return prefs(ctx).getInt(KEY_OPACITY, 50);
+    }
+
+    public static void setPanelOpacity(Context ctx, int opacity) {
+        prefs(ctx).edit().putInt(KEY_OPACITY, opacity).apply();
+    }
+}

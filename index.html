@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rishú Widget</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; color: #fff;
+    font-family: system-ui, "Noto Sans Bengali", sans-serif;
+    background:
+      radial-gradient(60% 45% at 15% 10%, rgba(109,179,232,.20), transparent 60%),
+      radial-gradient(55% 40% at 85% 85%, rgba(232,176,109,.16), transparent 60%),
+      linear-gradient(140deg, #05070d, #0a1424 55%, #120e08);
+  }
+  .card {
+    width: min(520px, 100%); border-radius: 28px; padding: 26px 26px 20px;
+    background: rgba(10,20,32,.55); border: 1px solid rgba(143,203,242,.35);
+    box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .label { color: #e8b06d; font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  .pos { color: rgba(255,255,255,.65); font-size: 12.5px; }
+  .title { color: #8fcbf2; font-weight: 700; margin-top: 14px; font-size: 16px; }
+  .main { font-size: clamp(24px, 6vw, 34px); font-weight: 800; line-height: 1.25; margin-top: 8px; }
+  .sub { color: rgba(255,255,255,.85); margin-top: 10px; line-height: 1.55; white-space: pre-line; }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .opt {
+    border: 1px solid rgba(143,203,242,.35); background: rgba(255,255,255,.08);
+    color: #fff; border-radius: 14px; padding: 12px; font-size: 15px; font-weight: 700;
+    cursor: pointer; text-align: center;
+  }
+  .opt.correct { background: rgba(30,122,76,.85); border-color: #7fe0a8; }
+  .opt.wrong { background: rgba(179,38,30,.85); border-color: #ff9d94; }
+  .feedback { margin-top: 12px; line-height: 1.55; white-space: pre-line; }
+  .actions { display: flex; gap: 8px; margin-top: 20px; align-items: center; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid rgba(143,203,242,.35); background: rgba(255,255,255,.10);
+    color: #fff; border-radius: 999px; padding: 9px 16px; font-size: 14px;
+    font-weight: 700; cursor: pointer;
+  }
+  .btn.know { color: #7fe0a8; } .btn.dont { color: #ff9d94; }
+  .btn.flip { color: #8fcbf2; }
+  .next { margin-left: auto; color: rgba(255,255,255,.6); font-size: 12px; }
+  .foot { margin-top: 16px; color: rgba(255,255,255,.45); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="top"><span class="label" id="label"></span><span class="pos" id="pos"></span></div>
+    <div class="title" id="title" hidden></div>
+    <div class="main" id="main">…</div>
+    <div class="sub" id="sub"></div>
+    <div class="options" id="options" hidden></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="actions">
+      <button class="btn" id="prev">‹</button>
+      <button class="btn dont" id="dont">জানি না</button>
+      <button class="btn flip" id="flip" hidden>উল্টাও ⇋</button>
+      <button class="btn know" id="know">জানি ✓</button>
+      <span class="next" id="next"></span>
+      <button class="btn" id="nextBtn">›</button>
+    </div>
+  </div>
+  <div class="foot" style="position:fixed;bottom:14px;left:0;right:0">Rishú Widget — কার্ড নিজে নিজে বদলায়</div>
+
+<script>
+"use strict";
+const BN = "০১২৩৪৫৬৭৮৯";
+const bn = n => String(n).replace(/\d/g, d => BN[d]);
+const $ = id => document.getElementById(id);
+
+const DEFAULT_CONTENT = { intervalMinutes: 15, items: [
+  { id:"sample-info", type:"info", category:"তথ্য", title:"আসসালামু আলাইকুম",
+    body:"এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।" },
+  { id:"sample-vocab-diligent", type:"vocab", category:"Vocabulary", word:"Diligent",
+    meaning:"পরিশ্রমী", synonym:"Hardworking", antonym:"Lazy",
+    example:"He is diligent in his studies." },
+  { id:"sample-mcq-joyful", type:"mcq", category:"MCQ",
+    question:"Which word means ‘very happy’?",
+    options:["Sad","Joyful","Tired","Angry"], answerIndex:1,
+    explanation:"Joyful মানে খুব আনন্দিত।" }
+]};
+
+let content = DEFAULT_CONTENT;
+let offset = +(localStorage.getItem("rw_offset") || 0);
+let flippedId = "", answeredId = "", answeredChoice = -1;
+const knowMap = JSON.parse(localStorage.getItem("rw_know") || "{}");
+
+function itemId(it) {
+  if (it.id) return it.id;
+  const s = (it.type||"") + "|" + (it.word||it.front||it.question||it.body||it.title||"");
+  let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return "h" + (h >>> 0).toString(16);
+}
+function label(it) {
+  return it.category || ({vocab:"Vocabulary",flashcard:"Flashcard",mcq:"MCQ"}[it.type] || it.title || "তথ্য");
+}
+function mainText(it, flipped) {
+  if (it.type === "vocab") return flipped ? (it.meaning||"") : (it.word||it.title||"");
+  if (it.type === "flashcard") return flipped ? (it.back||"") : (it.front||it.title||"");
+  if (it.type === "mcq") return it.question || it.title || "";
+  return it.body || it.title || "";
+}
+function subText(it, flipped) {
+  if (it.type === "vocab") {
+    if (!flipped) return "মানে দেখতে উল্টাও ⇋";
+    let s = it.word || "";
+    if (it.synonym) s += "\nSynonym: " + it.synonym;
+    if (it.antonym) s += "\nAntonym: " + it.antonym;
+    if (it.example) s += "\n" + it.example;
+    return s;
+  }
+  if (it.type === "flashcard") return flipped ? "" : "উত্তর দেখতে উল্টাও ⇋";
+  return "";
+}
+function parseTime(t) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec((t||"").trim());
+  if (!m) return -1;
+  const h = +m[1], min = +m[2];
+  return h <= 23 && min <= 59 ? h * 60 + min : -1;
+}
+function seededShuffle(arr, seed) {
+  let s = seed >>> 0 || 1;
+  const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* Same rotation as the app: scheduled times win; otherwise weighted
+   pool (জানি না ×3, অজানা ×2, জানি ×1) shuffled per cycle. */
+function current(nowMs) {
+  const items = content.items;
+  const timed = items.map((it, i) => [parseTime(it.time), i]).filter(x => x[0] >= 0)
+                     .sort((a, b) => a[0] - b[0]);
+  const d = new Date(nowMs);
+  if (timed.length) {
+    const nowMin = d.getHours() * 60 + d.getMinutes();
+    let rank = timed.length - 1;
+    timed.forEach((x, r) => { if (x[0] <= nowMin) rank = r; });
+    let next = null;
+    for (const [t] of timed) {
+      const at = new Date(d); at.setHours(t / 60 | 0, t % 60, 0, 0);
+      if (at.getTime() > nowMs) { next = at.getTime(); break; }
+    }
+    if (next === null) {
+      const at = new Date(d); at.setHours(timed[0][0] / 60 | 0, timed[0][0] % 60, 0, 0);
+      next = at.getTime() + 86400000;
+    }
+    const shown = ((rank + offset) % timed.length + timed.length) % timed.length;
+    return { index: timed[shown][1], pos: shown + 1, total: timed.length, nextChange: next };
+  }
+  const interval = Math.max(1, content.intervalMinutes || 15);
+  const slot = Math.floor(nowMs / 60000 / interval) + offset;
+  const pool = [];
+  items.forEach((it, i) => {
+    const k = knowMap[itemId(it)] || 0;
+    const w = k === -1 ? 3 : k === 1 ? 1 : 2;
+    for (let j = 0; j < w; j++) pool.push(i);
+  });
+  const cycle = Math.floor(slot / pool.length);
+  seededShuffle(pool, cycle * 2654435761 + items.length);
+  const index = pool[((slot % pool.length) + pool.length) % pool.length];
+  return { index, pos: index + 1, total: items.length,
+           nextChange: (Math.floor(nowMs / 60000 / interval) + 1) * interval * 60000 };
+}
+
+function fmtTime(ms) {
+  const d = new Date(ms), h = d.getHours();
+  const part = h < 4 ? "রাত" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকাল" : h < 20 ? "সন্ধ্যা" : "রাত";
+  const h12 = h % 12 || 12;
+  return part + " " + bn(h12) + ":" + bn(String(d.getMinutes()).padStart(2, "0"));
+}
+
+function render() {
+  const now = current(Date.now());
+  const it = content.items[now.index];
+  const id = itemId(it);
+  const flippable = it.type === "vocab" || it.type === "flashcard";
+  const flipped = flippable && flippedId === id;
+  const know = knowMap[id] || 0;
+  $("label").textContent = label(it) + (know === 1 ? "  ·  জানি ✓" : know === -1 ? "  ·  জানি না" : "");
+  $("pos").textContent = bn(now.pos) + "/" + bn(now.total);
+  const showTitle = it.type === "info" && it.title && it.body;
+  $("title").hidden = !showTitle;
+  $("title").textContent = showTitle ? it.title : "";
+  $("main").textContent = mainText(it, flipped);
+  $("sub").textContent = subText(it, flipped);
+  $("next").textContent = "পরেরটা " + fmtTime(now.nextChange);
+  $("flip").hidden = !flippable;
+  $("flip").textContent = flipped ? "সামনে ⇋" : "উল্টাও ⇋";
+
+  const opts = $("options");
+  opts.innerHTML = "";
+  $("feedback").textContent = "";
+  if (it.type === "mcq" && Array.isArray(it.options)) {
+    opts.hidden = false;
+    const answered = answeredId === id ? answeredChoice : -1;
+    it.options.forEach((opt, i) => {
+      const b = document.createElement("button");
+      b.className = "opt" + (answered >= 0 && i === it.answerIndex ? " correct"
+                            : answered === i ? " wrong" : "");
+      b.textContent = "ABCD"[i] + ". " + opt;
+      b.onclick = () => {
+        answeredId = id; answeredChoice = i;
+        knowMap[id] = i === it.answerIndex ? 1 : -1;
+        localStorage.setItem("rw_know", JSON.stringify(knowMap));
+        render();
+      };
+      opts.appendChild(b);
+    });
+    if (answered >= 0) {
+      const ok = answered === it.answerIndex;
+      $("feedback").style.color = ok ? "#7fe0a8" : "#ff9d94";
+      $("feedback").textContent = (ok ? "✓ সঠিক!" : "✗ ভুল — সঠিক: " + "ABCD"[it.answerIndex] + ". " + it.options[it.answerIndex])
+        + (it.explanation ? "\n" + it.explanation : "");
+    }
+  } else {
+    opts.hidden = true;
+  }
+  return { it, id };
+}
+
+function bump(delta) {
+  offset += delta;
+  localStorage.setItem("rw_offset", offset);
+  flippedId = "";
+  render();
+}
+$("nextBtn").onclick = () => bump(1);
+$("prev").onclick = () => bump(-1);
+$("flip").onclick = () => {
+  const { id } = currentCard();
+  flippedId = flippedId === id ? "" : id;
+  render();
+};
+function currentCard() {
+  const now = current(Date.now());
+  const it = content.items[now.index];
+  return { it, id: itemId(it) };
+}
+$("know").onclick = () => mark(1);
+$("dont").onclick = () => mark(-1);
+function mark(state) {
+  knowMap[currentCard().id] = state;
+  localStorage.setItem("rw_know", JSON.stringify(knowMap));
+  bump(1);
+}
+
+async function load() {
+  try {
+    const r = await fetch("content.json?t=" + Date.now(), { cache: "no-store" });
+    if (r.ok) {
+      const data = await r.json();
+      if (data && Array.isArray(data.items) && data.items.length) content = data;
+    }
+  } catch (e) { /* keep default */ }
+  render();
+}
+load();
+setInterval(render, 20000);
+setInterval(load, 5 * 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+# Rishú Widget
+
+Online-based study app + liquid-glass home-screen widget for Rishú's phone.
+Vocabulary / flashcard / MCQ / info cards rotate on the home screen at a set
+interval (or at scheduled times), so study keeps catching his eye while he
+uses the phone. Ayaz changes `content.json` in this repo and the widget
+updates itself — **no app update needed**.
+
+- App: `com.taslim.rishuwidget`, v1.0, native Java, minSdk 24 / targetSdk 34
+- Content: `content.json` in this repo, served by GitHub Pages
+  (`https://taslimrishu-17.github.io/rishu-widget/content.json`),
+  raw GitHub URL as fallback, last cached copy offline
+- Web view of the same cards: `index.html` (GitHub Pages root)
+
+> ⚠️ **This repository is public.** Anyone can read `content.json`.
+> Never put secret or private information in the cards.
+
+## How Ayaz updates the cards
+
+Edit `content.json` on the `main` branch and push. Widgets refetch about
+every 30 minutes, at each rotation, on ⟳ tap, and when the app opens.
+
+```json
+{
+  "version": 1,
+  "intervalMinutes": 15,
+  "items": [ ...cards... ]
+}
+```
+
+- `intervalMinutes` — default rotation interval (Rishú can override in the app:
+  ৫/১০/১৫/৩০ মিনিট, ১/৩/৬/১২/২৪ ঘণ্টা, or "অনলাইন অনুযায়ী").
+- Every card should have a stable unique `id` (জানি/জানি না marks and
+  smart rotation are stored per id; without an id, a content hash is used,
+  so editing the text resets its mark) and a `category` (study set —
+  the app shows filter chips: সব + each category).
+
+### Card types
+
+**Vocabulary** — word in front, tap উল্টাও ⇋ for meaning:
+
+```json
+{"id": "vocab-diligent", "type": "vocab", "category": "Vocabulary",
+ "word": "Diligent", "meaning": "পরিশ্রমী",
+ "synonym": "Hardworking", "antonym": "Lazy",
+ "example": "He is diligent in his studies."}
+```
+
+`synonym`, `antonym`, `example` are optional.
+
+**Flashcard** — front/back:
+
+```json
+{"id": "flash-1", "type": "flashcard", "category": "Flashcard",
+ "front": "Synonym মানে কী?",
+ "back": "সমার্থক শব্দ — একই বা কাছাকাছি অর্থের শব্দ।"}
+```
+
+**MCQ** — options tappable in the widget, instant green/red feedback:
+
+```json
+{"id": "mcq-1", "type": "mcq", "category": "MCQ",
+ "question": "Which word means ‘very happy’?",
+ "options": ["Sad", "Joyful", "Tired", "Angry"],
+ "answerIndex": 1,
+ "explanation": "Joyful মানে খুব আনন্দিত।"}
+```
+
+`answerIndex` is 0-based. `explanation` is optional. Answering also marks
+the card জানি (correct) / জানি না (wrong) for smart rotation.
+
+**Info** — plain title/body (also the fallback when `type` is missing):
+
+```json
+{"id": "info-1", "type": "info", "category": "তথ্য",
+ "title": "মনে রেখো", "body": "আজকের পড়া শেষ করে ঘুমাও।"}
+```
+
+### Scheduled-time mode
+
+Add `"time": "HH:mm"` (24-hour) to cards and they show at fixed times of
+day instead of rotating by interval — the latest card whose time has
+passed shows; before the first time of the day, yesterday's last card shows:
+
+```json
+{"id": "morning", "type": "info", "category": "তথ্য", "time": "06:00",
+ "title": "সকাল", "body": "ফজরের পর vocabulary revision।"}
+{"id": "night", "type": "info", "category": "তথ্য", "time": "22:00",
+ "title": "রাত", "body": "ঘুমানোর আগে আজকের ভুলগুলো দেখো।"}
+```
+
+If any card in the selected set has a `time`, scheduled mode applies to
+that set (untimed cards in the set are skipped in rotation but still
+listed in the app).
+
+### Smart rotation
+
+- জানি না cards repeat sooner (weight 3), unmarked cards weight 2,
+  জানি cards appear less often (weight 1).
+- Shuffle (default on) reshuffles each cycle; সিরিয়াল mode keeps order.
+- ‹ › move manually; জানি / জানি না mark and advance.
+
+## Widget
+
+Dark liquid-glass panel matched to Rishú's wallpaper (near-black, sky blue
+`#8FCBF2`, warm gold `#E8B06D`). Android widgets cannot do real backdrop
+blur, so it is a frosted-look translucent rounded panel; opacity is
+adjustable in the app from ০% (fully transparent, text only) to ঘন glass.
+Accent colour presets, text colour (সাদা/কালো) and text size (ছোট/মাঝারি/বড়)
+are also in the app under "Widget-এর চেহারা".
+
+Add it: home screen long-press → **Widgets** → **Rishú Widget** → place it
+(resizable, about 4×3 cells; MCQ cards need the taller size).
+
+In-widget actions: উল্টাও ⇋ flip, MCQ option tap, জানি ✓ / জানি না,
+‹ › prev/next, ⟳ refresh; tapping the card text opens the app.
+
+## Building the APK
+
+Manual build, no Gradle: JDK 17 + Android SDK 34 (build-tools 34.0.0).
+Source is in `android/`; `android/build.sh` compiles, dexes, aligns and
+signs. The signing keystore is **not** in this repo (see `.gitignore`) —
+future updates must be signed with the same keystore or Android will
+refuse to install them over the old version.
+
+Permissions: `INTERNET` and `RECEIVE_BOOT_COMPLETED` only. Rotation and
+refetch use inexact alarms (`setAndAllowWhileIdle`) — no exact-alarm
+permission, so a change may land a few minutes late while the phone sleeps.
