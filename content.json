@@ -3,7 +3,7 @@
   "intervalMinutes": 15,
   "settings": {
     "intervalMinutes": 15,
-    "category": "সব",
+    "category": "Vocabulary",
     "shuffle": true,
     "opacity": "medium",
     "accent": "wallpaper",
@@ -25,83 +25,604 @@
   },
   "items": [
     {
-      "id": "sample-info",
-      "type": "info",
-      "category": "তথ্য",
-      "title": "আসসালামু আলাইকুম",
-      "body": "এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।"
-    },
-    {
-      "id": "sample-vocab-diligent",
+      "id": "v1",
       "type": "vocab",
       "category": "Vocabulary",
-      "word": "Diligent",
-      "meaning": "পরিশ্রমী",
-      "synonym": "Hardworking",
-      "antonym": "Lazy",
-      "example": "He is diligent in his studies."
+      "word": "Abhor",
+      "meaning": "ঘৃণা বা অবজ্ঞা করা",
+      "synonym": "hate, detest, loathe",
+      "antonym": "love, admire, adore",
+      "example": ""
     },
     {
-      "id": "sample-vocab-abundant",
+      "id": "v2",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Ability",
+      "meaning": "সক্ষমতা বা প্রতিভা",
+      "synonym": "skill, competence, capacity",
+      "antonym": "inability, incapacity, incompetence",
+      "example": ""
+    },
+    {
+      "id": "v3",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abject",
+      "meaning": "দুর্দশাগ্রস্ত, শোচনীয়",
+      "synonym": "miserable, wretched, depressive",
+      "antonym": "blissful, cheerful, joyous",
+      "example": ""
+    },
+    {
+      "id": "v4",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abjure",
+      "meaning": "পরিত্যাগ করা",
+      "synonym": "renounce, reject, relinquish",
+      "antonym": "accept, receive, agree",
+      "example": ""
+    },
+    {
+      "id": "v5",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abolish",
+      "meaning": "উচ্ছেদ করা",
+      "synonym": "nullify, eradicate, remove",
+      "antonym": "establish, restore, enact",
+      "example": ""
+    },
+    {
+      "id": "v6",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abortive",
+      "meaning": "ব্যর্থ; নিষ্ফল",
+      "synonym": "fruitless, ineffectual, unsuccessful",
+      "antonym": "successful, fruitful, effective",
+      "example": ""
+    },
+    {
+      "id": "v7",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abrogate",
+      "meaning": "বাতিল করা, রদ করা",
+      "synonym": "repeal, annul, revoke",
+      "antonym": "institute, introduce, start",
+      "example": ""
+    },
+    {
+      "id": "v8",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abridge",
+      "meaning": "ছোট করা, সংক্ষেপ করা",
+      "synonym": "abbreviate, shorten, summarise",
+      "antonym": "elaborate, expand, lengthen",
+      "example": ""
+    },
+    {
+      "id": "v9",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abstain",
+      "meaning": "বিরত থাকা",
+      "synonym": "refrain, desist, avoid",
+      "antonym": "continue, engage, indulge",
+      "example": ""
+    },
+    {
+      "id": "v10",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abstract",
+      "meaning": "বিমূর্ত, নিবন্ধক",
+      "synonym": "intangible, metaphysical, theoretical",
+      "antonym": "concrete, tangible",
+      "example": ""
+    },
+    {
+      "id": "v11",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abstruse",
+      "meaning": "দুর্বোধ্য",
+      "synonym": "obscure, profound, complex",
+      "antonym": "clear, obvious, simple",
+      "example": ""
+    },
+    {
+      "id": "v12",
       "type": "vocab",
       "category": "Vocabulary",
       "word": "Abundant",
-      "meaning": "প্রচুর",
-      "synonym": "Plentiful",
-      "antonym": "Scarce",
-      "example": "The river has abundant water."
+      "meaning": "প্রচুর, যথেষ্ট, সমৃদ্ধ",
+      "synonym": "plentiful, copious, ample",
+      "antonym": "scarce, sparse, deficient",
+      "example": ""
     },
     {
-      "id": "sample-vocab-candid",
+      "id": "v13",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abusive",
+      "meaning": "কটুক্তিপূর্ণ, অবমাননাকর",
+      "synonym": "insulting, defamatory",
+      "antonym": "eulogistic, polite, laudatory",
+      "example": ""
+    },
+    {
+      "id": "v14",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Abut",
+      "meaning": "ঘেঁষা, সংলগ্ন হওয়া",
+      "synonym": "border, adjoin",
+      "antonym": "separate, branch, part",
+      "example": ""
+    },
+    {
+      "id": "v15",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Ache",
+      "meaning": "ব্যথা করা, যন্ত্রণা দেওয়া",
+      "synonym": "hurt, pain, discomfort",
+      "antonym": "assuage, relieve, soothe",
+      "example": ""
+    },
+    {
+      "id": "v16",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Active",
+      "meaning": "কর্মঠ, চটপটে",
+      "synonym": "animated, diligent, energetic",
+      "antonym": "inactive, idle, lazy",
+      "example": ""
+    },
+    {
+      "id": "v17",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Accumulate",
+      "meaning": "স্তূপাকার হওয়া বা করা, জোগাড় করা, সঞ্চয় করা",
+      "synonym": "gather, collect, hoard",
+      "antonym": "decrease, diminish, separate",
+      "example": ""
+    },
+    {
+      "id": "v18",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Accurate",
+      "meaning": "নিখুঁত, যথাযথ",
+      "synonym": "correct, precise, exact",
+      "antonym": "inaccurate, false, incorrect",
+      "example": ""
+    },
+    {
+      "id": "v19",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Adjourn",
+      "meaning": "মূলতুবি করা",
+      "synonym": "defer, postpone, suspend",
+      "antonym": "advance, continue, expedite",
+      "example": ""
+    },
+    {
+      "id": "v20",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Admirable",
+      "meaning": "সম্মানের উপযুক্ত, প্রশংসনীয়",
+      "synonym": "praiseworthy, laudable, commendable",
+      "antonym": "deplorable, worthless, censurable",
+      "example": ""
+    },
+    {
+      "id": "v21",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Adolescent",
+      "meaning": "কৈশোরিক, কিশোর",
+      "synonym": "juvenile, youngster, teenager",
+      "antonym": "adult, child, mature",
+      "example": ""
+    },
+    {
+      "id": "v22",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Adverse",
+      "meaning": "প্রতিকূল, বিরূপ",
+      "synonym": "unfavourable, harmful, detrimental",
+      "antonym": "favorable, beneficial, helpful",
+      "example": ""
+    },
+    {
+      "id": "v23",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Advantage",
+      "meaning": "সুবিধা, সুযোগ",
+      "synonym": "benefit, convenience, usefulness",
+      "antonym": "hindrance, disservice, inconvenience",
+      "example": ""
+    },
+    {
+      "id": "v24",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Banish",
+      "meaning": "নির্বাসন দেওয়া, বিতাড়িত করা",
+      "synonym": "expel, expatriate, exile",
+      "antonym": "domesticate, entertain, accept",
+      "example": ""
+    },
+    {
+      "id": "v25",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Bankrupt",
+      "meaning": "দেউলিয়া",
+      "synonym": "insolvent, broke, destitute",
+      "antonym": "solvent, prosperous, affluent",
+      "example": ""
+    },
+    {
+      "id": "v26",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Bargain",
+      "meaning": "দরকষাকষি করা",
+      "synonym": "haggle, transaction, deal",
+      "antonym": "extravagance, swindle, overcharge",
+      "example": ""
+    },
+    {
+      "id": "v27",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Balanced",
+      "meaning": "ভারসাম্যপূর্ণ, সুষম",
+      "synonym": "just, equitable, unbiased",
+      "antonym": "unfair, unjust, biased",
+      "example": ""
+    },
+    {
+      "id": "v28",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Basis",
+      "meaning": "ভিত্তি",
+      "synonym": "base, foundation, ground",
+      "antonym": "top, surface, peak",
+      "example": ""
+    },
+    {
+      "id": "v29",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Bandit",
+      "meaning": "ডাকাত, দস্যু",
+      "synonym": "gangster, pirate, robber",
+      "antonym": "lawman, policeman, ally",
+      "example": ""
+    },
+    {
+      "id": "v30",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Banal",
+      "meaning": "মামুলি, গতানুগতিক",
+      "synonym": "commonplace, ordinary, hackneyed",
+      "antonym": "interesting, attractive, extraordinary",
+      "example": ""
+    },
+    {
+      "id": "v31",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Benefactor",
+      "meaning": "দাতা, জনহিতকারী",
+      "synonym": "patron, donor, sponsor",
+      "antonym": "opponent, antagonist, foe",
+      "example": ""
+    },
+    {
+      "id": "v32",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Benefit",
+      "meaning": "সুবিধা, উপকার, সুফল",
+      "synonym": "profit, advantage, aid",
+      "antonym": "detriment, disadvantage, drawback",
+      "example": ""
+    },
+    {
+      "id": "v33",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Benevolent",
+      "meaning": "বদান্য, সদাশয় — ✍️ উদার, দয়ালু",
+      "synonym": "merciful, charitable, kind",
+      "antonym": "cruel, malicious, selfish",
+      "example": ""
+    },
+    {
+      "id": "v34",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Betray",
+      "meaning": "প্রতারণা করা, বিশ্বাস ভঙ্গ করা",
+      "synonym": "beguile, dupe, deceive",
+      "antonym": "protect, save, guard",
+      "example": ""
+    },
+    {
+      "id": "v35",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Better",
+      "meaning": "আরো ভালো, অধিকতর ভালো",
+      "synonym": "finer, preferable, superior",
+      "antonym": "worse, inferior, lesser",
+      "example": ""
+    },
+    {
+      "id": "v36",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Bewilder",
+      "meaning": "হতভম্ব করা, বিভ্রান্ত করা",
+      "synonym": "confuse, confound, perplex",
+      "antonym": "enlighten, inform, instruct",
+      "example": ""
+    },
+    {
+      "id": "v37",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Bewitch",
+      "meaning": "মুগ্ধ করা, সম্মোহিত করা",
+      "synonym": "fascinate, enchant, captivate",
+      "antonym": "repulse, disgust, repel",
+      "example": ""
+    },
+    {
+      "id": "v38",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Beyond",
+      "meaning": "দূরে, ঊর্ধ্বে, নাগালের বাইরে",
+      "synonym": "across, farther, past",
+      "antonym": "close, near, within",
+      "example": ""
+    },
+    {
+      "id": "v39",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Belated",
+      "meaning": "অতিশয় বিলম্ব",
+      "synonym": "tardy, deferred, delayed",
+      "antonym": "early, beforehand, prior",
+      "example": ""
+    },
+    {
+      "id": "v40",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Bequeath",
+      "meaning": "উইলের মারফত কাউকে কিছু দান করা",
+      "synonym": "grant, entrust, bestow",
+      "antonym": "deprived, forfeited, disinherit",
+      "example": ""
+    },
+    {
+      "id": "v41",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Blend",
+      "meaning": "মিশ্রিত হওয়া, মিশ্রণ করা",
+      "synonym": "merge, mingle, mix",
+      "antonym": "separate, divide, clash",
+      "example": ""
+    },
+    {
+      "id": "v42",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Bless",
+      "meaning": "আশীর্বাদ করা",
+      "synonym": "felicitate, thank, praise",
+      "antonym": "curse, trouble, condemn",
+      "example": ""
+    },
+    {
+      "id": "v43",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Bliss",
+      "meaning": "পরম সুখ",
+      "synonym": "ecstasy, joy, happiness",
+      "antonym": "misery, distress, agony",
+      "example": ""
+    },
+    {
+      "id": "v44",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Blunder",
+      "meaning": "গুরুতর ভুল",
+      "synonym": "error, mistake, fault",
+      "antonym": "achievement, success, precision",
+      "example": ""
+    },
+    {
+      "id": "v45",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Blunt",
+      "meaning": "ভোঁতা, কাটখোঁটা, স্পষ্টবাদ",
+      "synonym": "direct, insensitive, undiplomatic",
+      "antonym": "sharp, acute, keen",
+      "example": ""
+    },
+    {
+      "id": "v46",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Blush",
+      "meaning": "লজ্জায় লাল হওয়া, রক্তিম আভা",
+      "synonym": "crimson, shame, bloom",
+      "antonym": "blanch, paleness",
+      "example": ""
+    },
+    {
+      "id": "v47",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Cacophonous",
+      "meaning": "ক্ষতিকটু",
+      "synonym": "discordant, inharmonious",
+      "antonym": "harmonious, sweet, melodious",
+      "example": ""
+    },
+    {
+      "id": "v48",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Candour",
+      "meaning": "সারল্য",
+      "synonym": "frankness, honesty, sincerity",
+      "antonym": "diplomacy, insincerity, deceit",
+      "example": ""
+    },
+    {
+      "id": "v49",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Calamity",
+      "meaning": "বিপদ, দুর্দশা, দুর্যোগ",
+      "synonym": "distress, misfortune, catastrophe",
+      "antonym": "benefit, windfall, blessing",
+      "example": ""
+    },
+    {
+      "id": "v50",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Calculating",
+      "meaning": "হিসেবী, গণনাকারী, সতর্ক",
+      "synonym": "cunning, sly, shrewd",
+      "antonym": "ingenuous, guileless, sincere",
+      "example": ""
+    },
+    {
+      "id": "v51",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Cancel",
+      "meaning": "বাতিল করা, রদ করা",
+      "synonym": "nullify, repeal, annul",
+      "antonym": "confirm, enforce, uphold",
+      "example": ""
+    },
+    {
+      "id": "v52",
       "type": "vocab",
       "category": "Vocabulary",
       "word": "Candid",
-      "meaning": "অকপট, স্পষ্টবাদী",
-      "synonym": "Frank",
-      "antonym": "Dishonest",
-      "example": "She gave a candid answer."
+      "meaning": "সরল, অকপট",
+      "synonym": "straightforward, frank, honest",
+      "antonym": "enigmatic, devious, insincere",
+      "example": ""
     },
     {
-      "id": "sample-flash-synonym",
-      "type": "flashcard",
-      "category": "Flashcard",
-      "front": "Synonym মানে কী?",
-      "back": "সমার্থক শব্দ — একই বা কাছাকাছি অর্থের শব্দ।"
+      "id": "v53",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Capability",
+      "meaning": "যোগ্যতা",
+      "synonym": "ability, power, skill",
+      "antonym": "inability, incompetence, inadequacy",
+      "example": ""
     },
     {
-      "id": "sample-flash-antonym",
-      "type": "flashcard",
-      "category": "Flashcard",
-      "front": "Antonym মানে কী?",
-      "back": "বিপরীতার্থক শব্দ — উল্টো অর্থের শব্দ।"
+      "id": "v54",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Capricious",
+      "meaning": "খেয়ালি, অস্থিরমতি, চপল",
+      "synonym": "fickle, inconstant, whimsical",
+      "antonym": "constant, unchanging, firm",
+      "example": ""
     },
     {
-      "id": "sample-mcq-joyful",
-      "type": "mcq",
-      "category": "MCQ",
-      "question": "Which word means ‘very happy’?",
-      "options": [
-        "Sad",
-        "Joyful",
-        "Tired",
-        "Angry"
-      ],
-      "answerIndex": 1,
-      "explanation": "Joyful মানে খুব আনন্দিত।"
+      "id": "v55",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Capable",
+      "meaning": "সক্ষম, যোগ্য, সমর্থ",
+      "synonym": "able, adept, competent",
+      "antonym": "incapable, inept, incompetent",
+      "example": ""
     },
     {
-      "id": "sample-mcq-rapid",
-      "type": "mcq",
-      "category": "MCQ",
-      "question": "‘Rapid’ শব্দের অর্থ কোনটি?",
-      "options": [
-        "ধীর",
-        "দ্রুত",
-        "নরম",
-        "ভারী"
-      ],
-      "answerIndex": 1,
-      "explanation": "Rapid মানে দ্রুত।"
+      "id": "v56",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Capacity",
+      "meaning": "ক্ষমতা, যোগ্যতা, ধারণক্ষমতা",
+      "synonym": "competence, ability, aptitude",
+      "antonym": "inability, incapacity, limitation",
+      "example": ""
+    },
+    {
+      "id": "v57",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Casual",
+      "meaning": "আকস্মিক, নৈমিত্তিক",
+      "synonym": "incidental, fortuitous, accidental",
+      "antonym": "intentional, deliberate, planned",
+      "example": ""
+    },
+    {
+      "id": "v58",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Carnal",
+      "meaning": "ইন্দ্রিয়াসক্ত, দৈহিক",
+      "synonym": "physical, sensual, bodily",
+      "antonym": "virtuous, platonic, spiritual",
+      "example": ""
+    },
+    {
+      "id": "v59",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Censorious",
+      "meaning": "সমালোচনা মুখর",
+      "synonym": "critical, disapproving, chiding",
+      "antonym": "complimentary, flattering, encouraging",
+      "example": ""
+    },
+    {
+      "id": "v60",
+      "type": "vocab",
+      "category": "Vocabulary",
+      "word": "Certain",
+      "meaning": "নিশ্চিত, নির্দিষ্ট, প্রমাণিত",
+      "synonym": "conclusive, decided, incontestable",
+      "antonym": "doubtful, ambiguous, unsure",
+      "example": ""
     }
   ]
 }
