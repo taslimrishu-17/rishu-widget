@@ -6,7 +6,7 @@ interval (or at scheduled times), so study keeps catching his eye while he
 uses the phone. Ayaz changes `content.json` in this repo and the widget
 updates itself — **no app update needed**.
 
-- App: `com.taslim.rishuwidget`, v1.5, native Java, minSdk 24 / targetSdk 34
+- App: `com.taslim.rishuwidget`, v1.6, native Java, minSdk 24 / targetSdk 34
 - Content: `content.json` in this repo, served by GitHub Pages
   (`https://taslimrishu-17.github.io/rishu-widget/content.json`),
   raw GitHub URL as fallback, last cached copy offline
@@ -52,7 +52,9 @@ ignored.
   "fallEnabled": true,
   "fallIntervalSeconds": 60,
   "fallStyle": "mix",
-  "fallMaxCards": 1
+  "fallMaxCards": 1,
+  "fallSize": "small",
+  "fallShape": "mix"
 }
 ```
 
@@ -69,6 +71,8 @@ ignored.
 | `fallIntervalSeconds` | 20-600 (default 60) | seconds between falling cards |
 | `fallStyle` | `"mix"` / `"bubble"` / `"bounce"` / `"leaf"` / `"parachute"` | falling animation style |
 | `fallMaxCards` | `1` / `2` (default 1) | cards at once; 2 = sometimes a second, staggered |
+| `fallSize` | `"small"` (default) / `"medium"` | falling-item size |
+| `fallShape` | `"mix"` (default) / `"leaf"` / `"bubble"` / `"petal"` / `"blob"` | falling-item shape; mix = a different shape each time |
 
 If Rishú ever changes a setting manually in the app, that becomes a
 local override for **that one setting only** (the app shows
@@ -203,13 +207,18 @@ permission, so a change may land a few minutes late while the phone sleeps.
 
 ## Falling study cards
 
-While other apps are in use, a small liquid-glass bubble with short
-study text drops from the top of the screen every
-`fallIntervalSeconds` (default 60) in rotating styles (bubble sway,
-bounce, leaf flutter, parachute) — 1 card at a time, sometimes 2 when
-`fallMaxCards` is 2, never a constant rain. It is purely visual
-(`FLAG_NOT_TOUCHABLE`): taps pass through to the app underneath. It
-pauses with the screen off/locked and inside Rishú Widget itself.
+While other apps are in use, a small translucent shape — leaf,
+bubble, petal or blob (`fallShape`, default `"mix"`: a different
+shape each time) — with short study text inside it drops simply
+from the top of the screen down every `fallIntervalSeconds`
+(default 60), swaying/fluttering in rotating styles (bubble sway,
+bounce, leaf flutter, parachute) — 1 at a time, sometimes 2 when
+`fallMaxCards` is 2, never a constant rain. Tapping the item tosses
+it upward once; gravity brings it back down and it keeps falling
+out (re-tappable, 30-second lifetime cap). The overlay window is
+only as big as the item, so all other taps go to the app
+underneath. It pauses with the screen off/locked and inside
+Rishú Widget itself.
 
 Needs the one-time "draw over other apps" permission (the app shows a
 Bangla prompt/button to the system setting; the service then starts

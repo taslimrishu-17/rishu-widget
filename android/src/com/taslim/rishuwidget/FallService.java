@@ -1,8 +1,5 @@
 package com.taslim.rishuwidget;
 
-import android.animation.Animator;
-import android.animation.AnimatorListenerAdapter;
-import android.animation.ValueAnimator;
 import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -15,8 +12,6 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.graphics.PixelFormat;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -25,25 +20,26 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.view.animation.LinearInterpolator;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 /**
- * Falling study cards: every fallIntervalSeconds (remote setting,
- * default 60s) a small liquid-glass bubble/card with short study text
- * drops from the top of the screen over whatever app is in use —
- * Facebook, video, chat — in rotating pretty styles (bubble sway,
- * bounce, leaf flutter, parachute), 1 card at a time (sometimes 2),
- * never a constant rain. Purely visual: FLAG_NOT_TOUCHABLE, so every
- * tap passes through to the app underneath. Pauses while the screen
- * is off or the phone is locked, and inside Rishú Widget itself.
+ * Falling study items: every fallIntervalSeconds (remote setting,
+ * default 60s) a small translucent shape — leaf, bubble, petal or
+ * blob (fallShape, default mix) — with short study text inside it
+ * drops simply from the top of the screen down over whatever app is
+ * in use (Facebook, video, chat), swaying/fluttering as it falls,
+ * 1 at a time (sometimes 2), never a constant rain. Tapping the
+ * item tosses it upward once; gravity brings it back down and it
+ * keeps falling out (re-tappable, 30s lifetime cap). The window is
+ * only as big as the item, so every other tap passes to the app
+ * underneath. Pauses while the screen is off or the phone is
+ * locked, and inside Rishú Widget itself.
  *
  * A foreground service (specialUse type, minimal low-importance
  * notification) keeps it alive on Samsung; a plain background service
@@ -63,8 +59,7 @@ public class FallService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new Random();
-    private final List<View> activeViews = new ArrayList<>();
-    private final List<ValueAnimator> activeAnimators = new ArrayList<>();
+    private final List<Item> activeItems = new ArrayList<>();
     private WindowManager windowManager;
     private String lastCardId = "";
     private boolean screenReceiverRegistered;
@@ -314,160 +309,202 @@ public class FallService extends Service {
         return item;
     }
 
+    /** One falling item and its simple physics state (dp units). */
+    private class Item implements Runnable {
+        final View view;
+        final WindowManager.LayoutParams params;
+        final String style;
+        final int widthPx;
+        final int heightPx;
+        final int screenH;
+        final long startMs;
+        float baseX;       // px, moves only when tossed sideways
+        float y;           // px (top edge)
+        float vyDp;        // dp/s, + down
+        float vxDp;        // dp/s
+        float spin;        // deg/s after a tap, decays
+        float rotation;
+        boolean tossed;
+        int bounces;
+        long deadlineMs;
+        long lastMs;
+        boolean removed;
+
+        Item(View view, WindowManager.LayoutParams params, String style,
+                int widthPx, int heightPx, int screenH, float baseX,
+                float startY) {
+            this.view = view;
+            this.params = params;
+            this.style = style;
+            this.widthPx = widthPx;
+            this.heightPx = heightPx;
+            this.screenH = screenH;
+            this.baseX = baseX;
+            this.y = startY;
+            this.vyDp = FallPhysics.startVy(style);
+            this.startMs = System.currentTimeMillis();
+            this.deadlineMs = startMs + 11000L;
+            this.lastMs = startMs;
+        }
+
+        void toss() {
+            vyDp = FallPhysics.TOSS_VY_DP_S;
+            vxDp = (random.nextFloat() - 0.5f) * 90f;
+            spin = (random.nextBoolean() ? 1f : -1f)
+                    * (70f + random.nextFloat() * 80f);
+            tossed = true;
+            deadlineMs = FallPhysics.deadlineAfterTap(
+                    startMs, System.currentTimeMillis());
+        }
+
+        @Override public void run() {
+            if (removed) return;
+            long now = System.currentTimeMillis();
+            float dt = Math.min(0.05f, (now - lastMs) / 1000f);
+            lastMs = now;
+            float density = getResources().getDisplayMetrics().density;
+
+            vyDp = FallPhysics.nextVy(vyDp, dt, tossed);
+            if (tossed && vyDp > FallPhysics.TERMINAL_VY_DP_S) {
+                tossed = false; // back to gentle fall
+            }
+            y = FallPhysics.nextY(y, vyDp * density, dt);
+            baseX += vxDp * density * dt;
+            vxDp *= (1f - 1.6f * dt); // air drag
+            spin *= (1f - 1.2f * dt);
+            rotation += spin * dt;
+
+            // Bounce style: two soft bounces near 62% height.
+            float floorY = screenH * 0.62f;
+            if ("bounce".equals(style) && !tossed && bounces < 2
+                    && y >= floorY && vyDp > 0f) {
+                y = floorY;
+                vyDp = FallPhysics.bounceVy(vyDp * 2.2f);
+                tossed = true;
+                bounces++;
+            }
+            // Keep the item on screen sideways.
+            int screenW = getResources().getDisplayMetrics().widthPixels;
+            baseX = Math.max(0f, Math.min(baseX, screenW - widthPx));
+
+            float ageS = (now - startMs) / 1000f;
+            float swayAmp = "leaf".equals(style) ? dp(40)
+                    : "parachute".equals(style) ? dp(24)
+                    : "bubble".equals(style) ? dp(16) : dp(6);
+            float swayFreq = "leaf".equals(style) ? 0.85f : 0.65f;
+            float x = baseX + (float) Math.sin(ageS * Math.PI * 2 * swayFreq)
+                    * swayAmp * (tossed ? 0.35f : 1f);
+            float flutter = "leaf".equals(style)
+                    ? (float) Math.sin(ageS * Math.PI * 2 * swayFreq) * 9f
+                    : "parachute".equals(style)
+                            ? (float) Math.sin(ageS * Math.PI * 1.3f) * 4f
+                            : 0f;
+
+            float alpha = 1f;
+            if (ageS < 0.4f) alpha = ageS / 0.4f;
+            float fadeStart = screenH * 0.80f;
+            if (y > fadeStart) {
+                alpha = Math.min(alpha, Math.max(0f,
+                        1f - (y - fadeStart) / (screenH * 0.14f)));
+            }
+            long leftMs = deadlineMs - now;
+            if (leftMs < 700L) alpha = Math.min(alpha, Math.max(0f, leftMs / 700f));
+
+            params.x = Math.round(x);
+            params.y = Math.round(y);
+            view.setAlpha(alpha);
+            view.setRotation(rotation + flutter);
+            try {
+                windowManager.updateViewLayout(view, params);
+            } catch (Exception e) {
+                removeItem(this);
+                return;
+            }
+            if (y > screenH || FallPhysics.isExpired(startMs, deadlineMs, now)) {
+                removeItem(this);
+                return;
+            }
+            handler.postDelayed(this, 16L);
+        }
+    }
+
     private void dropOne(Rotation.Item item, float xBias) {
         String style = ContentStore.pickFallStyle(
                 ContentStore.fallStyle(this), random.nextInt(4));
-        final View card = buildCardView(item, style);
+        String shape = ContentStore.pickFallShape(
+                ContentStore.fallShape(this), random.nextInt(4));
+        String fallSize = ContentStore.fallSize(this);
+        int[] sizeDp = FallShapeView.sizeDp(shape, fallSize);
+        int width = dp(sizeDp[0]);
+        int height = dp(sizeDp[1]);
+        final View view = buildShapeView(item, shape);
+
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         int screenW = metrics.widthPixels;
         int screenH = metrics.heightPixels;
-        int width = Math.min((int) (screenW * 0.70f), dp(340));
-        card.measure(
-                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        final int height = Math.max(card.getMeasuredHeight(), dp(56));
-
-        float margin = dp(14);
+        float margin = dp(20);
         float maxX = Math.max(margin, screenW - width - margin);
-        final float baseX = xBias > 0f
+        float baseX = xBias > 0f
                 ? margin + (maxX - margin) * (0.55f + random.nextFloat() * 0.45f)
                 : margin + (maxX - margin) * random.nextFloat();
-        final float startY = -height - dp(16);
-        final float endY = screenH * (0.55f + random.nextFloat() * 0.15f);
-        final long duration = "parachute".equals(style) ? 8000L
-                : "leaf".equals(style) ? 7000L
-                : "bubble".equals(style) ? 6500L : 5200L;
+        float startY = -height - dp(12);
 
         final WindowManager.LayoutParams params =
                 new WindowManager.LayoutParams(
-                        width, WindowManager.LayoutParams.WRAP_CONTENT,
+                        width, height,
                         Build.VERSION.SDK_INT >= 26
                                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                                 : WindowManager.LayoutParams.TYPE_PHONE,
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                                | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                                 | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                                 | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                         PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.TOP | Gravity.START;
         params.x = Math.round(baseX);
         params.y = Math.round(startY);
-        card.setAlpha(0f);
+        view.setAlpha(0f);
         try {
-            windowManager.addView(card, params);
+            windowManager.addView(view, params);
         } catch (Exception e) {
             return; // permission revoked mid-flight etc.
         }
-        activeViews.add(card);
-
-        ValueAnimator animator = ValueAnimator.ofFloat(0f, 1f);
-        animator.setDuration(duration);
-        animator.setInterpolator(new LinearInterpolator());
-        animator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
-            @Override public void onAnimationUpdate(ValueAnimator a) {
-                float t = (Float) a.getAnimatedValue();
-                float x = baseX;
-                float y;
-                float rotation = 0f;
-                float scaleX = 1f;
-                float scaleY = 1f;
-                if ("bubble".equals(style)) {
-                    float eased = t * t * (3f - 2f * t); // smoothstep
-                    y = startY + (endY - startY) * eased;
-                    x += (float) Math.sin(t * Math.PI * 4) * dp(18);
-                    float pulse = 1f + 0.03f
-                            * (float) Math.sin(t * Math.PI * 6);
-                    scaleX = pulse;
-                    scaleY = pulse;
-                } else if ("bounce".equals(style)) {
-                    if (t < 0.55f) {
-                        float f = t / 0.55f;
-                        y = startY + (endY - startY) * f * f; // accelerate
-                        scaleY = 1f + 0.06f * f; // stretch while falling
-                    } else {
-                        float f = (t - 0.55f) / 0.45f;
-                        float bounce = (float) Math.abs(
-                                Math.sin(f * Math.PI * 2.5));
-                        y = endY - bounce * dp(46) * (1f - f);
-                        // Squash at each impact (bounce near zero).
-                        float squash = (1f - bounce) * (1f - f);
-                        scaleY = 1f - 0.14f * squash;
-                        scaleX = 1f + 0.08f * squash;
-                    }
-                } else if ("leaf".equals(style)) {
-                    y = startY + (endY - startY) * t;
-                    x += (float) Math.sin(t * Math.PI * 3) * dp(42);
-                    rotation = (float) Math.sin(t * Math.PI * 3) * 8f;
-                } else { // parachute
-                    float eased = 1f - (1f - t) * (1f - t); // ease-out
-                    y = startY + (endY - startY) * (0.25f * t + 0.75f * eased);
-                    x += (float) Math.sin(t * Math.PI * 2) * dp(26);
-                    rotation = (float) Math.sin(t * Math.PI * 2) * 4f;
-                    scaleX = 0.97f;
-                    scaleY = 0.97f;
+        final Item falling = new Item(view, params, style, width, height,
+                screenH, baseX, startY);
+        // Tap the item itself: toss it upward, then it falls back down.
+        view.setOnTouchListener(new View.OnTouchListener() {
+            @Override public boolean onTouch(View v, MotionEvent event) {
+                if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    falling.toss();
+                    return true;
                 }
-                float alpha = t < 0.08f ? t / 0.08f
-                        : t > 0.85f ? Math.max(0f, (1f - t) / 0.15f) : 1f;
-                params.x = Math.round(x);
-                params.y = Math.round(y);
-                card.setAlpha(alpha);
-                card.setRotation(rotation);
-                card.setScaleX(scaleX);
-                card.setScaleY(scaleY);
-                try {
-                    windowManager.updateViewLayout(card, params);
-                } catch (Exception e) {
-                    a.cancel();
-                }
+                return true;
             }
         });
-        animator.addListener(new AnimatorListenerAdapter() {
-            @Override public void onAnimationEnd(Animator a) { removeCard(card, a); }
-            @Override public void onAnimationCancel(Animator a) { removeCard(card, a); }
-        });
-        activeAnimators.add(animator);
-        animator.start();
+        activeItems.add(falling);
+        handler.post(falling);
     }
 
-    private void removeCard(View card, Animator animator) {
-        activeViews.remove(card);
-        if (animator instanceof ValueAnimator) {
-            activeAnimators.remove(animator);
-        }
+    private void removeItem(Item item) {
+        if (item.removed) return;
+        item.removed = true;
+        handler.removeCallbacks(item);
+        activeItems.remove(item);
         try {
-            windowManager.removeView(card);
+            windowManager.removeView(item.view);
         } catch (Exception e) {
             // already removed
         }
     }
 
     private void clearActiveCards() {
-        for (ValueAnimator animator : new ArrayList<>(activeAnimators)) {
-            animator.cancel();
+        for (Item item : new ArrayList<>(activeItems)) {
+            removeItem(item);
         }
-        activeAnimators.clear();
-        for (View view : new ArrayList<>(activeViews)) {
-            try { windowManager.removeView(view); } catch (Exception e) { }
-        }
-        activeViews.clear();
+        activeItems.clear();
     }
 
-    /** Small liquid-glass bubble with short study text. No buttons. */
-    private View buildCardView(Rotation.Item item, String style) {
-        int accent = ContentStore.accentColor(this);
-        boolean goldEdge = random.nextBoolean();
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER);
-        GradientDrawable bg = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{0xD9142438, 0xC70A1424, 0xCC1A1409});
-        bg.setCornerRadius(dp("bubble".equals(style) ? 34 : 26));
-        bg.setStroke(Math.max(1, dp(1)), goldEdge ? 0x99E8B06D : 0x998FCBF2);
-        card.setBackground(bg);
-        card.setPadding(dp(20), dp(14), dp(20), dp(14));
-        card.setElevation(dp(6));
-
+    /** Translucent shaped item with short study text inside. */
+    private View buildShapeView(Rotation.Item item, String shape) {
         String main;
         String sub = "";
         if ("vocab".equals(item.type)) {
@@ -481,27 +518,9 @@ public class FallService extends Service {
             main = item.title.isEmpty() ? item.body : item.title;
             sub = item.title.isEmpty() ? "" : item.body;
         }
-        TextView mainView = new TextView(this);
-        mainView.setText(ContentStore.truncateText(main, 90));
-        mainView.setTextSize(17f);
-        mainView.setTextColor(0xFFFFFFFF);
-        mainView.setTypeface(Typeface.DEFAULT_BOLD);
-        mainView.setGravity(Gravity.CENTER);
-        mainView.setLineSpacing(0, 1.25f);
-        mainView.setShadowLayer(dp(2), 0, dp(1), 0xAA000000);
-        card.addView(mainView);
-        if (!sub.trim().isEmpty()) {
-            TextView subView = new TextView(this);
-            subView.setText(ContentStore.truncateText(sub, 90));
-            subView.setTextSize(15f);
-            subView.setTextColor(accent);
-            subView.setGravity(Gravity.CENTER);
-            subView.setLineSpacing(0, 1.25f);
-            subView.setPadding(0, dp(4), 0, 0);
-            subView.setShadowLayer(dp(2), 0, dp(1), 0xAA000000);
-            card.addView(subView);
-        }
-        return card;
+        return new FallShapeView(this, shape,
+                ContentStore.truncateText(main, 50),
+                ContentStore.truncateText(sub, 50));
     }
 
     private int dp(float v) {

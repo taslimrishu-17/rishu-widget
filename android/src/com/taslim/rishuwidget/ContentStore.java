@@ -82,7 +82,7 @@ public final class ContentStore {
             + "\"opacity\":\"medium\",\"accent\":\"wallpaper\",\"textColor\":\"white\","
             + "\"textSize\":\"medium\",\"fallEnabled\":true,"
             + "\"fallIntervalSeconds\":60,\"fallStyle\":\"mix\","
-            + "\"fallMaxCards\":1},\"items\":["
+            + "\"fallMaxCards\":1,\"fallSize\":\"small\",\"fallShape\":\"mix\"},\"items\":["
             + "{\"id\":\"sample-info\",\"type\":\"info\",\"category\":\"তথ্য\","
             + "\"title\":\"আসসালামু আলাইকুম\","
             + "\"body\":\"এগুলো নমুনা কার্ড। আয়াজকে শব্দ বা তথ্য বললেই আসল সেট এখানে বসে যাবে।\"},"
@@ -127,6 +127,8 @@ public final class ContentStore {
         public Integer fallIntervalSeconds;
         public String fallStyle;
         public Integer fallMaxCards;
+        public String fallSize;
+        public String fallShape;
     }
 
     public static final class Content {
@@ -314,6 +316,12 @@ public final class ContentStore {
         if (o.has("fallMaxCards")) {
             st.fallMaxCards = clampFallMaxCards(o.optInt("fallMaxCards", 1));
         }
+        if (o.has("fallSize") && normalizeFallSize(o.optString("fallSize", "")) != null) {
+            st.fallSize = normalizeFallSize(o.optString("fallSize", ""));
+        }
+        if (o.has("fallShape") && normalizeFallShape(o.optString("fallShape", "")) != null) {
+            st.fallShape = normalizeFallShape(o.optString("fallShape", ""));
+        }
         return st;
     }
 
@@ -373,6 +381,44 @@ public final class ContentStore {
         if (v.equals("mix") || v.equals("bubble") || v.equals("bounce")
                 || v.equals("leaf") || v.equals("parachute")) return v;
         return null;
+    }
+
+    /** small/medium (or S/M) falling-bubble size, null when invalid. */
+    public static String normalizeFallSize(String v) {
+        if (v == null) return null;
+        v = v.trim().toLowerCase();
+        if (v.equals("small") || v.equals("s")) return "small";
+        if (v.equals("medium") || v.equals("m")) return "medium";
+        return null;
+    }
+
+    /** Falling-bubble max width in dp for a size (default small). */
+    public static int fallBubbleMaxWidthDp(String size) {
+        return "medium".equals(normalizeFallSize(size)) ? 300 : 230;
+    }
+
+    /** Falling-bubble width as a fraction of screen width. */
+    public static float fallBubbleWidthFraction(String size) {
+        return "medium".equals(normalizeFallSize(size)) ? 0.62f : 0.52f;
+    }
+
+    /** mix/leaf/bubble/petal/blob falling shape, null when invalid. */
+    public static String normalizeFallShape(String v) {
+        if (v == null) return null;
+        v = v.trim().toLowerCase();
+        if (v.equals("mix") || v.equals("leaf") || v.equals("bubble")
+                || v.equals("petal") || v.equals("blob")) return v;
+        return null;
+    }
+
+    /** Resolves "mix" to one concrete shape by index 0-3. */
+    public static String pickFallShape(String shape, int index) {
+        String[] shapes = {"leaf", "bubble", "petal", "blob"};
+        String s = normalizeFallShape(shape);
+        if (s == null || s.equals("mix")) {
+            return shapes[Math.abs(index) % shapes.length];
+        }
+        return s;
     }
 
     /** Resolves "mix" to one concrete style by index 0-3. */
@@ -754,5 +800,19 @@ public final class ContentStore {
     public static int fallMaxCards(Context ctx) {
         Integer remote = remoteSettings(ctx).fallMaxCards;
         return clampFallMaxCards(remote == null ? 1 : remote);
+    }
+
+    /** Falling shape: mix (default) or leaf/bubble/petal/blob. */
+    public static String fallShape(Context ctx) {
+        String remote = remoteSettings(ctx).fallShape;
+        String shape = normalizeFallShape(remote);
+        return shape == null ? "mix" : shape;
+    }
+
+    /** Falling-bubble size: small (default) or medium. */
+    public static String fallSize(Context ctx) {
+        String remote = remoteSettings(ctx).fallSize;
+        String size = normalizeFallSize(remote);
+        return size == null ? "small" : size;
     }
 }

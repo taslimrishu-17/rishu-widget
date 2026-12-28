@@ -87,6 +87,8 @@
     "fallEnabled": true,
     "fallIntervalSeconds": 60,
     "fallMaxCards": 1,
+    "fallShape": "mix",
+    "fallSize": "small",
     "fallStyle": "mix",
     "intervalMinutes": 15,
     "opacity": "medium",

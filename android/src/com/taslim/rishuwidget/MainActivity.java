@@ -529,9 +529,9 @@ public class MainActivity extends Activity {
         boolean canDraw = FallService.canDrawOverlays(this);
         TextView fallNote = text(
                 "অন্য app ব্যবহারের সময় (Facebook, video, chat) মাঝে মাঝে "
-                        + "একটা পড়ার কার্ড ওপর থেকে বাবলের মতো ভেসে নামবে, "
-                        + "যাতে চোখে পড়ে আর revision হয়। কার্ডে ছোঁয়া লাগবে না — "
-                        + "নিচের app-এই সব tap যাবে। এখন প্রতি "
+                        + "পাতা, বাবল, পাপড়ির মতো সুন্দর আকারে পড়ার লেখা "
+                        + "ওপর থেকে ভেসে নামবে, যাতে চোখে পড়ে আর revision হয়। "
+                        + "ওটাতে tap করলে ওপরের দিকে ছুড়ে খেলাও যাবে। এখন প্রতি "
                         + Bn.num(ContentStore.fallIntervalSeconds(this))
                         + " সেকেন্ড পর পর আসছে; সময়টা আয়াজ অনলাইন থেকে "
                         + "বদলে দিতে পারবে।",
