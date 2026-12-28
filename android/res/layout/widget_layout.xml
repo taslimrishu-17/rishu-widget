@@ -15,6 +15,7 @@
     android:paddingBottom="12dp">
 
     <LinearLayout
+        android:id="@+id/widget_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
@@ -67,8 +68,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:ellipsize="end"
-        android:maxLines="1"
         android:shadowColor="#99000000"
         android:shadowDy="1"
         android:shadowRadius="3"
@@ -78,36 +77,33 @@
         android:textStyle="bold"
         android:visibility="gone" />
 
-    <TextView
-        android:id="@+id/widget_main"
+    <!-- Scrollable study text: long cards scroll inside the widget
+         (ListView + CardScrollService). Header, MCQ options and the
+         symbol controls below stay fixed. -->
+    <ListView
+        android:id="@+id/widget_scroll"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:lineSpacingMultiplier="1.18"
-        android:maxLines="4"
-        android:shadowColor="#99000000"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:text="Diligent"
-        android:textColor="#FFFFFF"
-        android:textSize="30sp"
-        android:textStyle="bold" />
+        android:layout_weight="1"
+        android:cacheColorHint="@android:color/transparent"
+        android:choiceMode="none"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="0dp"
+        android:fadingEdge="vertical"
+        android:fadingEdgeLength="18dp"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbarStyle="insideOverlay"
+        android:scrollbars="vertical" />
 
     <TextView
-        android:id="@+id/widget_sub"
+        android:id="@+id/widget_scroll_empty"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:lineSpacingMultiplier="1.25"
-        android:maxLines="3"
-        android:shadowColor="#99000000"
-        android:shadowDy="1"
-        android:shadowRadius="3"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
         android:text=""
-        android:textColor="#D9FFFFFF"
-        android:textSize="15sp" />
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/widget_options"
@@ -153,15 +149,12 @@
         </LinearLayout>
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
-
     <!-- Small symbol controls in the corner; main text stays big. -->
     <LinearLayout
+        android:id="@+id/widget_controls"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 

@@ -8,6 +8,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -17,7 +19,9 @@ import android.widget.RemoteViews;
  * (vocab / flashcard / MCQ / info) from the online content.json.
  * In-widget actions are small corner symbols only: ⇋ flip, MCQ option
  * tap, ✗ জানি না / ✓ জানি, ‹ › prev/next, ⟳ refresh — the main study
- * text stays big. Tapping the card text opens the app.
+ * text stays big and scrolls inside the widget when long.
+ * Tapping the card text opens the app; the widget is resizable
+ * to the user's chosen size (default 4x3, never full-screen).
  */
 public class WidgetProvider extends AppWidgetProvider {
 
@@ -39,6 +43,14 @@ public class WidgetProvider extends AppWidgetProvider {
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         fetchThenUpdate(context);
+    }
+
+    /** Resized by the user: rebuild at the new size, scroll resets. */
+    @Override
+    public void onAppWidgetOptionsChanged(Context context,
+            AppWidgetManager manager, int appWidgetId, Bundle newOptions) {
+        manager.updateAppWidget(appWidgetId, buildViews(context, appWidgetId));
+        manager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_scroll);
     }
 
     @Override
@@ -122,11 +134,14 @@ public class WidgetProvider extends AppWidgetProvider {
         int[] ids = manager.getAppWidgetIds(
                 new ComponentName(context, WidgetProvider.class));
         for (int id : ids) {
-            manager.updateAppWidget(id, buildViews(context));
+            manager.updateAppWidget(id, buildViews(context, id));
+            // Reload scroll blocks for the (possibly new) card and
+            // reset the in-widget scroll position to the top.
+            manager.notifyAppWidgetViewDataChanged(id, R.id.widget_scroll);
         }
     }
 
-    static RemoteViews buildViews(Context context) {
+    static RemoteViews buildViews(Context context, int appWidgetId) {
         ContentStore.Now now = ContentStore.now(context);
         Rotation.Item item = now.item;
         boolean flipped = item.isFlippable() && ContentStore.isFlipped(context, item.id);
@@ -137,10 +152,22 @@ public class WidgetProvider extends AppWidgetProvider {
         int softColor = black ? 0xB3141414 : 0xD9FFFFFF;
         int faintColor = black ? 0x99141414 : 0xBFFFFFFF;
         int accent = ContentStore.accentColor(context);
-        String size = ContentStore.textSize(context);
-        float mainSp = "S".equals(size) ? 22f : "L".equals(size) ? 36f : 30f;
-        float subSp = "S".equals(size) ? 13f : "L".equals(size) ? 17f : 15f;
-        if (item.isMcq()) mainSp = Math.min(mainSp, 23f);
+        // Actual size of this instance: layout adapts when the user
+        // resizes the widget smaller or larger than the 4x3 default.
+        int widthDp = 250;
+        int heightDp = 170;
+        Bundle options = AppWidgetManager.getInstance(context)
+                .getAppWidgetOptions(appWidgetId);
+        if (options != null) {
+            int w = options.getInt(
+                    AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            int h = options.getInt(
+                    AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+            if (w > 0) widthDp = w;
+            if (h > 0) heightDp = h;
+        }
+        boolean compact = heightDp < 150;
+        boolean strip = heightDp < 100;
 
         RemoteViews views = new RemoteViews(
                 context.getPackageName(), R.layout.widget_layout);
@@ -163,32 +190,38 @@ public class WidgetProvider extends AppWidgetProvider {
         views.setTextColor(R.id.widget_refresh, softColor);
 
         String infoTitle = item.infoTitle();
-        views.setViewVisibility(R.id.widget_title,
-                infoTitle.isEmpty() ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.widget_title, infoTitle);
         views.setTextColor(R.id.widget_title, accent);
 
-        views.setTextViewText(R.id.widget_main, item.mainText(flipped));
-        views.setTextColor(R.id.widget_main, mainColor);
-        views.setTextViewTextSize(R.id.widget_main, TypedValue.COMPLEX_UNIT_SP, mainSp);
+        // Scrollable study text (long cards scroll in-widget).
+        Intent scrollIntent = new Intent(context, CardScrollService.class);
+        scrollIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+        scrollIntent.setData(Uri.parse(
+                scrollIntent.toUri(Intent.URI_INTENT_SCHEME)));
+        views.setRemoteAdapter(R.id.widget_scroll, scrollIntent);
+        views.setEmptyView(R.id.widget_scroll, R.id.widget_scroll_empty);
 
-        String sub = item.subText(flipped);
-        if (item.isMcq() && answered >= 0) {
-            boolean correct = answered == item.answerIndex;
-            sub = (correct ? "✓ সঠিক!" : "✗ ভুল — সঠিক: "
-                    + OPTION_LETTERS[item.answerIndex] + ". "
-                    + item.options.get(item.answerIndex))
-                    + (item.explanation.isEmpty() ? "" : "\n" + item.explanation);
+        // Size-aware chrome: shrunk widgets keep text + symbols,
+        // secondary elements hide instead of clipping the buttons.
+        views.setViewVisibility(R.id.widget_header,
+                strip ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.widget_title,
+                strip || compact || infoTitle.isEmpty()
+                        ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.widget_pos,
+                compact ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.widget_footer,
+                compact ? View.GONE : View.VISIBLE);
+        if (compact) {
+            views.setViewPadding(R.id.widget_root, 12, 8, 12, 8);
         }
-        views.setViewVisibility(R.id.widget_sub,
-                sub.isEmpty() ? View.GONE : View.VISIBLE);
-        views.setTextViewText(R.id.widget_sub, sub);
-        views.setTextColor(R.id.widget_sub, softColor);
-        views.setTextViewTextSize(R.id.widget_sub, TypedValue.COMPLEX_UNIT_SP, subSp);
+        if (widthDp < 180) {
+            views.setViewVisibility(R.id.widget_pos, View.GONE);
+        }
 
         // MCQ options (2x2), tappable, instant green/red feedback.
         views.setViewVisibility(R.id.widget_options,
-                item.isMcq() ? View.VISIBLE : View.GONE);
+                item.isMcq() && !strip ? View.VISIBLE : View.GONE);
         if (item.isMcq()) {
             for (int i = 0; i < OPTION_IDS.length; i++) {
                 if (i < item.options.size()) {
@@ -200,6 +233,11 @@ public class WidgetProvider extends AppWidgetProvider {
                     else if (answered == i) bg = R.drawable.option_wrong;
                     views.setInt(OPTION_IDS[i], "setBackgroundResource", bg);
                     views.setTextColor(OPTION_IDS[i], Color.WHITE);
+                    if (compact) {
+                        views.setTextViewTextSize(OPTION_IDS[i],
+                                TypedValue.COMPLEX_UNIT_SP, 12.5f);
+                        views.setViewPadding(OPTION_IDS[i], 6, 5, 6, 5);
+                    }
                     Intent answer = new Intent(context, WidgetProvider.class);
                     answer.setAction(ACTION_ANSWER);
                     answer.putExtra(EXTRA_CHOICE, i);
@@ -239,9 +277,10 @@ public class WidgetProvider extends AppWidgetProvider {
         PendingIntent openPi = PendingIntent.getActivity(context, 10, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_label, openPi);
-        views.setOnClickPendingIntent(R.id.widget_main, openPi);
-        views.setOnClickPendingIntent(R.id.widget_sub, openPi);
         views.setOnClickPendingIntent(R.id.widget_title, openPi);
+        // Tap on scroll text opens the app; drag scrolls (template +
+        // fill-in intents from CardScrollService).
+        views.setPendingIntentTemplate(R.id.widget_scroll, openPi);
 
         views.setOnClickPendingIntent(R.id.widget_refresh,
                 broadcastPi(context, ACTION_REFRESH, 11));

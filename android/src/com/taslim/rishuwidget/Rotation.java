@@ -94,6 +94,22 @@ public final class Rotation {
             return "";
         }
 
+        /**
+         * Sub text including MCQ answer feedback once answered
+         * (answered = chosen option index, -1 = not answered).
+         * Shared by the widget provider and its scroll service.
+         */
+        public String subTextWithAnswer(boolean flipped, int answered) {
+            if (isMcq() && answered >= 0) {
+                String[] letters = {"A", "B", "C", "D"};
+                boolean correct = answered == answerIndex;
+                return (correct ? "✓ সঠিক!" : "✗ ভুল — সঠিক: "
+                        + letters[answerIndex] + ". " + options.get(answerIndex))
+                        + (explanation.isEmpty() ? "" : "\n" + explanation);
+            }
+            return subText(flipped);
+        }
+
         /** Title line for info cards (empty for other types). */
         public String infoTitle() {
             return "info".equals(type) ? title : "";

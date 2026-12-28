@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Rishú Widget</string>
-    <string name="widget_description">Liquid-glass study widget — vocabulary, flashcard আর MCQ কার্ড নির্দিষ্ট সময় পর পর বদলে আসে</string>
+    <string name="widget_description">Liquid-glass study widget — vocabulary, flashcard, MCQ; লম্বা পড়া widget-এর ভিতরে scroll হয়, সাইজ নিজের মতো বদলানো যায়</string>
 </resources>
