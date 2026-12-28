@@ -3,7 +3,11 @@ package com.taslim.rishuwidget;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RadialGradient;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
@@ -17,13 +21,17 @@ import android.content.ComponentName;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Rishú Widget — study cards that keep catching the eye.
@@ -52,6 +60,13 @@ public class MainActivity extends Activity {
     private static final int GLASS = 0x14FFFFFF;
     private static final int GLASS_STRONG = 0x1FFFFFFF;
     private static final int STROKE = 0x408FCBF2;
+    // Aurora Glass (chosen settings design): deep navy-black with soft
+    // sky-blue glow, translucent navy cards, thin sky outline.
+    private static final int SKY = 0xFF8FCBF2;
+    private static final int NAVY_DEEP = 0xFF080C18;
+    private static final int CARD_FILL = 0xD91E3250;
+    private static final int CARD_STROKE = 0x668FCBF2;
+    private static final int DARK_TEXT = 0xFF0A0F19;
 
     private static volatile boolean foreground;
 
@@ -62,6 +77,8 @@ public class MainActivity extends Activity {
 
     private LinearLayout root;
     private ScrollView scrollView;
+    /** Settings sections currently expanded (Aurora Glass cards). */
+    private final Set<String> expandedSections = new HashSet<String>();
     private Object backCallback;
     private String updateStatus = ""; // OnBackInvokedCallback on API 33+
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -77,17 +94,22 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         ScrollView scroll = new ScrollView(this);
         scrollView = scroll;
-        GradientDrawable bg = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF05070D, 0xFF0A1424, 0xFF120E08, 0xFF05070D});
-        scroll.setBackground(bg);
         scroll.setFillViewport(true);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(20), dp(30), dp(20), dp(40));
         scroll.addView(root);
-        setContentView(scroll);
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(NAVY_DEEP);
+        frame.addView(new AuroraView());
+        frame.addView(scroll, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(frame);
         if (savedInstanceState != null) {
+            ArrayList<String> expanded =
+                    savedInstanceState.getStringArrayList("expanded_sections");
+            if (expanded != null) expandedSections.addAll(expanded);
             final int y = savedInstanceState.getInt("scroll_y", 0);
             if (y > 0) scroll.post(new Runnable() {
                 @Override public void run() { scrollView.scrollTo(0, y); }
@@ -119,6 +141,8 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         if (scrollView != null) outState.putInt("scroll_y", scrollView.getScrollY());
+        outState.putStringArrayList("expanded_sections",
+                new ArrayList<String>(expandedSections));
     }
 
     @Override
@@ -241,14 +265,17 @@ public class MainActivity extends Activity {
         int effective = Rotation.effectiveInterval(
                 now.content.intervalMinutes, ContentStore.intervalOverride(this));
 
-        // Header
-        root.addView(text("Rishú Widget", 25, INK, true));
+        // Header (Aurora Glass)
+        root.addView(text("Rishú Widget", 34, INK, true));
+        TextView settingsHead = text("Settings", 22, SKY, false);
+        settingsHead.setPadding(0, dp(2), 0, dp(4));
+        root.addView(settingsHead);
         TextView sub = text(now.result.scheduled
                 ? "Cards change at scheduled times"
                 : "Cards change every " + Bn.interval(effective)
                 + (ContentStore.shuffle(this) ? " · shuffle on" : ""),
                 12.5f, MUTED, false);
-        sub.setPadding(0, dp(3), 0, dp(8));
+        sub.setPadding(0, dp(2), 0, dp(8));
         root.addView(sub);
         if (!updateStatus.isEmpty()) {
             TextView upd = text(updateStatus, 11.5f, GOLD, false);
@@ -267,24 +294,8 @@ public class MainActivity extends Activity {
         settingsState.setLayoutParams(new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         settingsRow.addView(settingsState);
-        if (local) {
-            TextView reset = chip("Back to online settings", false, accent,
-                    new View.OnClickListener() {
-                        @Override public void onClick(View v) {
-                            ContentStore.clearLocalOverrides(MainActivity.this);
-                            syncWidget();
-                            FallService.poke(MainActivity.this);
-                            render();
-                            Toast.makeText(MainActivity.this,
-                                    "Settings now follow the online settings",
-                                    Toast.LENGTH_SHORT).show();
-                        }
-                    });
-            settingsRow.addView(reset);
-        }
         settingsRow.setPadding(0, 0, 0, dp(14));
         root.addView(settingsRow);
-        root.addView(permissionSection(accent));
 
         // Category sets
         List<String> categories = now.content.categories();
@@ -479,8 +490,14 @@ public class MainActivity extends Activity {
         refreshRow.addView(updated);
         root.addView(refreshRow);
 
+        // Settings sections (Aurora Glass cards)
+        root.addView(spacerH(dp(26)));
+        root.addView(sectionCard("permissions", "🔐", "Permissions",
+                permissionSubtitle(), permissionBody(accent)));
+
         // Interval + shuffle
-        root.addView(sectionTitle("📚 Study · change interval"));
+        LinearLayout studyBody = sectionBody();
+        // Interval + shuffle
         int[] values = {0, 5, 10, 15, 30, 60, 180, 360, 720, 1440};
         String[] labels = {"Online setting", "5 min", "10 min", "15 min",
                 "30 min", "1 hr", "3 hr", "6 hr", "12 hr", "24 hr"};
@@ -499,7 +516,7 @@ public class MainActivity extends Activity {
                         }
                     }));
         }
-        root.addView(scroller(intervalChips));
+        studyBody.addView(scroller(intervalChips));
         LinearLayout shuffleRow = chipRow();
         shuffleRow.setPadding(0, dp(8), 0, 0);
         shuffleRow.addView(chip("Shuffle on", ContentStore.shuffle(this), accent,
@@ -518,28 +535,34 @@ public class MainActivity extends Activity {
                         render();
                     }
                 }));
-        root.addView(shuffleRow);
+        studyBody.addView(shuffleRow);
         TextView smartNote = text("Cards marked ✗ come back sooner; "
                 + "cards marked ✓ come back less often. Ayaz can change "
                 + "settings online — you never need to open settings.",
                 12.5f, MUTED, false);
         smartNote.setPadding(dp(4), dp(8), dp(4), 0);
-        root.addView(smartNote);
+        studyBody.addView(smartNote);
+
+        root.addView(sectionCard("study", "📚", "Study",
+                (ContentStore.categoryFilter(this).isEmpty() ? "All"
+                        : ContentStore.categoryFilter(this))
+                        + " · " + Bn.interval(effective), studyBody));
 
         // Falling study cards over other apps
-        root.addView(sectionTitle("🍃 Falling Cards"));
+        LinearLayout fallBody = sectionBody();
+        // Falling study cards over other apps
         boolean fallOn = ContentStore.fallEnabled(this);
         boolean canDraw = FallService.canDrawOverlays(this);
         TextView fallNote = text(
                 "While you use other apps (Facebook, video, chat), study "
-                        + "text occasionally floats down from the top as a "
-                        + "leaf, bubble or petal, so it catches your eye for revision. "
+                        + "text occasionally floats down from the top in a small "
+                        + "message bubble, so it catches your eye for revision. "
                         + "Tapping it does nothing — taps go to the app underneath. Now every "
                         + Bn.num(ContentStore.fallIntervalSeconds(this))
                         + " seconds; Ayaz can change the timing online.",
                 12.5f, MUTED, false);
         fallNote.setPadding(dp(4), 0, dp(4), dp(10));
-        root.addView(fallNote);
+        fallBody.addView(fallNote);
         TextView fallValues = text("Now: " + ContentStore.fallShape(this)
                 + " · " + ContentStore.fallSize(this)
                 + " · " + Bn.num(ContentStore.fallDurationSeconds(this)) + "s fall"
@@ -548,7 +571,7 @@ public class MainActivity extends Activity {
                 + " — Ayaz can change all of this online",
                 12, accent, false);
         fallValues.setPadding(dp(4), 0, dp(4), dp(10));
-        root.addView(fallValues);
+        fallBody.addView(fallValues);
         LinearLayout fallChips = chipRow();
         fallChips.addView(chip("On", fallOn, accent, new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -576,10 +599,16 @@ public class MainActivity extends Activity {
                         }
                     }));
         }
-        root.addView(scroller(fallChips));
+        fallBody.addView(scroller(fallChips));
+        root.addView(sectionCard("falling", "🍃", "Falling Cards",
+                (fallOn ? "On" : "Off") + " · every "
+                        + Bn.num(ContentStore.fallIntervalSeconds(this)) + " sec",
+                fallBody));
+
         // Widget appearance
-        root.addView(sectionTitle("✨ Widget"));
-        root.addView(miniLabel("Colour (matched to your wallpaper)"));
+        LinearLayout widgetBody = sectionBody();
+        // Widget appearance
+        widgetBody.addView(miniLabel("Colour (matched to your wallpaper)"));
         String[][] accents = {{"wallpaper", "Wallpaper blue"}, {"gold", "Gold"},
                 {"mint", "Mint"}, {"violet", "Violet"}, {"rose", "Rose"}};
         LinearLayout accentChips = chipRow();
@@ -594,9 +623,9 @@ public class MainActivity extends Activity {
                         }
                     }));
         }
-        root.addView(scroller(accentChips));
+        widgetBody.addView(scroller(accentChips));
 
-        root.addView(miniLabel("Glass panel density"));
+        widgetBody.addView(miniLabel("Glass panel density"));
         int[] opacities = {0, 25, 50, 75};
         String[] opacityLabels = {"0% clear", "Light", "Medium", "Dense"};
         LinearLayout opacityChips = chipRow();
@@ -612,9 +641,9 @@ public class MainActivity extends Activity {
                         }
                     }));
         }
-        root.addView(opacityChips);
+        widgetBody.addView(opacityChips);
 
-        root.addView(miniLabel("Text colour and size"));
+        widgetBody.addView(miniLabel("Text colour and size"));
         LinearLayout textChips = chipRow();
         boolean black = ContentStore.textIsBlack(this);
         textChips.addView(chip("White text", !black, accent, new View.OnClickListener() {
@@ -644,11 +673,15 @@ public class MainActivity extends Activity {
                         }
                     }));
         }
-        root.addView(scroller(textChips));
+        widgetBody.addView(scroller(textChips));
+
+        root.addView(sectionCard("widget", "✨", "Widget",
+                opacitySubtitle() + " · " + accentSubtitle(), widgetBody));
 
         // All cards in the current set
-        root.addView(sectionTitle("🗂 All Cards (" + Bn.num(now.eligible.size()) + ")"));
-        LinearLayout list = glassCard();
+        LinearLayout cardsBody = sectionBody();
+        // All cards in the current set
+        LinearLayout list = sectionBody();
         for (int i = 0; i < now.eligible.size(); i++) {
             final Rotation.Item cardItem = now.eligible.get(i);
             if (i > 0) list.addView(divider());
@@ -687,35 +720,59 @@ public class MainActivity extends Activity {
             });
             list.addView(line);
         }
-        root.addView(list);
+        cardsBody.addView(list);
+
+        root.addView(sectionCard("cards", "🗂", "All Cards",
+                Bn.num(now.eligible.size()) + " cards", cardsBody));
 
         // Widget instructions
-        root.addView(sectionTitle("📌 How to add the widget"));
-        LinearLayout how = glassCard();
-        how.addView(text("1. Long-press an empty spot on your home screen.\n"
+        LinearLayout howBody = sectionBody();
+        // Widget instructions
+        howBody.addView(text("1. Long-press an empty spot on your home screen.\n"
                 + "2. Tap Widgets.\n"
                 + "3. Choose Rishú Widget and place it on the home screen.\n"
                 + "4. Drag to resize. The small corner symbols do everything: "
                 + "⇋ flip, ✗ don't know, ✓ know, and MCQ answers.",
                 14.5f, SOFT, false));
-        root.addView(how);
+        root.addView(sectionCard("how", "📌", "How to add the widget",
+                "Home screen · Widgets · Rishú Widget", howBody));
+
+        // Full-width sky pill (Aurora Glass)
+        TextView backOnline = text("Back to online settings", 17, DARK_TEXT, true);
+        backOnline.setGravity(Gravity.CENTER);
+        backOnline.setPadding(dp(20), dp(16), dp(20), dp(16));
+        backOnline.setBackground(rounded(SKY, 0, 999));
+        LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        pillLp.setMargins(0, dp(6), 0, 0);
+        backOnline.setLayoutParams(pillLp);
+        backOnline.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                ContentStore.clearLocalOverrides(MainActivity.this);
+                syncWidget();
+                FallService.poke(MainActivity.this);
+                render();
+                Toast.makeText(MainActivity.this,
+                        "Settings now follow the online settings",
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+        root.addView(backOnline);
     }
 
 
     // ---------------- permission checklist ----------------
 
-    private LinearLayout permissionSection(int accent) {
-        LinearLayout wrap = new LinearLayout(this);
-        wrap.setOrientation(LinearLayout.VERTICAL);
-        wrap.addView(sectionTitle("🔐 Permissions"));
-        LinearLayout card = glassCard();
+    private LinearLayout permissionBody(int accent) {
+        LinearLayout card = sectionBody();
         TextView intro = text("Allow all of these once and you never need to "
                 + "touch them again — study content and settings then change online.",
                 12.5f, MUTED, false);
         intro.setPadding(0, 0, 0, dp(6));
         card.addView(intro);
         card.addView(permRow("Display over other apps",
-                "For the falling leaf / bubble cards",
+                "For the falling message-bubble cards",
                 FallService.canDrawOverlays(this), accent,
                 new View.OnClickListener() {
                     @Override public void onClick(View v) {
@@ -779,8 +836,43 @@ public class MainActivity extends Activity {
                 widgetCount > 0 ? "Placed on the home screen"
                         : "Long-press home screen → Widgets → Rishú Widget",
                 widgetCount > 0, accent, null));
-        wrap.addView(card);
-        return wrap;
+        return card;
+    }
+
+    private int widgetCount() {
+        try {
+            return AppWidgetManager.getInstance(this).getAppWidgetIds(
+                    new ComponentName(this, WidgetProvider.class)).length;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private String permissionSubtitle() {
+        int ok = 0;
+        if (FallService.canDrawOverlays(this)) ok++;
+        if (Build.VERSION.SDK_INT < 33
+                || checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                        == PackageManager.PERMISSION_GRANTED) ok++;
+        if (Build.VERSION.SDK_INT < 26
+                || getPackageManager().canRequestPackageInstalls()) ok++;
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        if (pm != null && pm.isIgnoringBatteryOptimizations(getPackageName())) ok++;
+        if (widgetCount() > 0) ok++;
+        return Bn.num(ok) + " / 5 allowed";
+    }
+
+    private String opacitySubtitle() {
+        int o = ContentStore.panelOpacity(this);
+        return o == 0 ? "Transparent" : o == 25 ? "Light glass"
+                : o == 75 ? "Dense glass" : "Medium glass";
+    }
+
+    private String accentSubtitle() {
+        String a = ContentStore.accent(this);
+        return "gold".equals(a) ? "Gold" : "mint".equals(a) ? "Mint"
+                : "violet".equals(a) ? "Violet" : "rose".equals(a) ? "Rose"
+                : "Sky blue";
     }
 
     private LinearLayout permRow(String label, String why, boolean ok,
@@ -864,7 +956,7 @@ public class MainActivity extends Activity {
     private LinearLayout glassCard() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(rounded(GLASS, STROKE, 24));
+        c.setBackground(rounded(CARD_FILL, CARD_STROKE, 28));
         int p = dp(22);
         c.setPadding(p, p, p, p);
         return c;
@@ -874,7 +966,7 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER);
-        box.setBackground(rounded(GLASS, STROKE, 18));
+        box.setBackground(rounded(CARD_FILL, CARD_STROKE, 20));
         box.setPadding(dp(8), dp(12), dp(8), dp(12));
         box.setLayoutParams(new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -887,6 +979,98 @@ public class MainActivity extends Activity {
         l.setGravity(Gravity.CENTER);
         box.addView(l);
         return box;
+    }
+
+
+    private LinearLayout sectionBody() {
+        LinearLayout b = new LinearLayout(this);
+        b.setOrientation(LinearLayout.VERTICAL);
+        return b;
+    }
+
+    /** Aurora Glass settings card: sky icon chip, white title, sky
+     *  subtitle/status, chevron; tap header to expand/collapse. */
+    private LinearLayout sectionCard(final String id, String icon,
+            String title, String subtitle, LinearLayout body) {
+        final boolean expanded = expandedSections.contains(id);
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(rounded(CARD_FILL, CARD_STROKE, 28));
+        card.setPadding(dp(18), dp(16), dp(18), dp(16));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(0, 0, 0, dp(14));
+        card.setLayoutParams(lp);
+
+        LinearLayout header = row();
+        TextView chipIcon = text(icon, 19, DARK_TEXT, true);
+        chipIcon.setGravity(Gravity.CENTER);
+        GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(SKY);
+        chipIcon.setBackground(circle);
+        chipIcon.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
+        header.addView(chipIcon);
+        header.addView(spacer(dp(14)));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setLayoutParams(new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        texts.addView(text(title, 19, INK, true));
+        texts.addView(text(subtitle, 14, SKY, false));
+        header.addView(texts);
+        TextView chevron = text(expanded ? "⌄" : "›", 30, SKY, true);
+        chevron.setGravity(Gravity.CENTER);
+        chevron.setPadding(dp(8), 0, dp(2), 0);
+        header.addView(chevron);
+        header.setContentDescription(title + (expanded ? ", collapse" : ", expand"));
+        header.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (expandedSections.contains(id)) {
+                    expandedSections.remove(id);
+                } else {
+                    expandedSections.add(id);
+                }
+                render();
+            }
+        });
+        card.addView(header);
+        if (expanded) {
+            body.setPadding(0, dp(14), 0, dp(2));
+            card.addView(body);
+        }
+        return card;
+    }
+
+    /** Deep navy background with soft sky-blue aurora glow blobs. */
+    private class AuroraView extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        AuroraView() {
+            super(MainActivity.this);
+            setLayoutParams(new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT));
+        }
+
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            canvas.drawColor(NAVY_DEEP);
+            float w = getWidth();
+            float h = getHeight();
+            blob(canvas, w * 0.08f, h * 0.02f, w * 0.85f, 0x668FCBF2);
+            blob(canvas, w * 0.95f, h * 0.22f, w * 0.70f, 0x4D5E9FD8);
+            blob(canvas, w * 0.15f, h * 0.55f, w * 0.65f, 0x338FCBF2);
+            blob(canvas, w * 0.90f, h * 0.88f, w * 0.75f, 0x2EE8B06D);
+        }
+
+        private void blob(Canvas canvas, float cx, float cy, float r, int color) {
+            paint.setShader(new RadialGradient(cx, cy, r,
+                    color, 0x00000000, Shader.TileMode.CLAMP));
+            canvas.drawCircle(cx, cy, r, paint);
+            paint.setShader(null);
+        }
     }
 
     private TextView sectionTitle(String s) {

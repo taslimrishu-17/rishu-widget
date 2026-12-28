@@ -14,7 +14,7 @@
     "fallStyle": "mix",
     "fallMaxCards": 1,
     "fallSize": "small",
-    "fallShape": "mix",
+    "fallShape": "text",
     "fallAlpha": 0.9,
     "fallDurationSeconds": 8,
     "fallLane": "random",

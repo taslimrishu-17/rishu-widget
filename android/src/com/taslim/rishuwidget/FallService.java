@@ -12,6 +12,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.graphics.PixelFormat;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -22,6 +24,8 @@ import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,8 +33,10 @@ import java.util.Random;
 
 /**
  * Falling study items: every fallIntervalSeconds (remote setting,
- * default 60s) a small translucent shape — leaf, bubble, petal or
- * flower (fallShape, default mix) — with short study text inside it
+ * default 60s) a small chat-message bubble (fallShape "text", the
+ * default: semi-transparent dark glass, word / Bangla meaning / one
+ * synonym, left-aligned like a message; leaf/bubble/petal/flower/mix
+ * remain available remotely) with short study text inside it
  * drops simply from the top of the screen down over whatever app is
  * in use (Facebook, video, chat), swaying/fluttering as it falls,
  * 1 at a time (sometimes 2), never a constant rain. The item does
@@ -413,7 +419,9 @@ public class FallService extends Service {
         String shape = ContentStore.pickFallShape(
                 ContentStore.fallShape(this), random.nextInt(4));
         String fallSize = ContentStore.fallSize(this);
-        int[] sizeDp = FallShapeView.sizeDp(shape, fallSize);
+        int[] sizeDp = "text".equals(shape)
+                ? bubbleSizeDp(item, fallSize)
+                : FallShapeView.sizeDp(shape, fallSize);
         int width = dp(sizeDp[0]);
         int height = dp(sizeDp[1]);
         final View view = buildShapeView(item, shape, fallSize);
@@ -475,9 +483,101 @@ public class FallService extends Service {
         activeItems.clear();
     }
 
+
+    /** Chat-bubble size in dp: narrow (max ~150dp), height by lines. */
+    private int[] bubbleSizeDp(Rotation.Item item, String fallSize) {
+        int width = "tiny".equals(fallSize) ? 120
+                : "medium".equals(fallSize) ? 150 : 140;
+        int lines = 1;
+        if ("vocab".equals(item.type)) {
+            if (!item.meaning.isEmpty()) lines++;
+            if (!firstSynonym(item).isEmpty()) lines++;
+        } else if ("info".equals(item.type) && !item.title.isEmpty()
+                && !item.body.isEmpty()) {
+            lines = 2;
+        }
+        float scale = ContentStore.fallTextScale(
+                ContentStore.fallTextSize(this));
+        int height = Math.round((lines == 1 ? 42 : lines == 2 ? 64 : 84)
+                * Math.max(0.85f, Math.min(1.18f, scale)));
+        return new int[]{width, height};
+    }
+
+    private String firstSynonym(Rotation.Item item) {
+        if (item.synonym == null || item.synonym.trim().isEmpty()) return "";
+        String syn = item.synonym.split(",")[0].trim();
+        return syn;
+    }
+
+    private TextView bubbleLine(String text, float sp, int color, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(sp * ContentStore.fallTextScale(
+                ContentStore.fallTextSize(this)));
+        t.setTextColor(color);
+        t.setGravity(Gravity.START);
+        t.setMaxLines(1);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setShadowLayer(dp(3), 0, dp(1), 0x99000000);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        return t;
+    }
+
+    /** Simple chat-message bubble: semi-transparent dark glass,
+     *  rounded, left-aligned text. No shape, no pill design. */
+    private View buildBubbleView(Rotation.Item item, String fallSize) {
+        LinearLayout bubble = new LinearLayout(this);
+        bubble.setOrientation(LinearLayout.VERTICAL);
+        bubble.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xB314263F);
+        bg.setCornerRadius(dp(18));
+        bg.setStroke(Math.max(1, dp(1)), 0x408FCBF2);
+        bubble.setBackground(bg);
+        bubble.setPadding(dp(13), dp(9), dp(13), dp(9));
+        if (Build.VERSION.SDK_INT >= 21) bubble.setElevation(dp(6));
+        if ("vocab".equals(item.type)) {
+            bubble.addView(bubbleLine(
+                    ContentStore.truncateText(item.word, 24),
+                    15f, 0xFFFFFFFF, true));
+            if (!item.meaning.isEmpty()) {
+                bubble.addView(bubbleLine(
+                        ContentStore.truncateText(item.meaning, 36),
+                        13f, 0xFF8FCBF2, false));
+            }
+            String syn = firstSynonym(item);
+            if (!syn.isEmpty()) {
+                bubble.addView(bubbleLine(
+                        ContentStore.truncateText(syn, 24),
+                        12f, 0xFFE8B06D, false));
+            }
+        } else {
+            String main;
+            String sub = "";
+            if ("flashcard".equals(item.type)) {
+                main = item.front;
+            } else if ("mcq".equals(item.type)) {
+                main = item.question;
+            } else {
+                main = item.title.isEmpty() ? item.body : item.title;
+                sub = item.title.isEmpty() ? "" : item.body;
+            }
+            bubble.addView(bubbleLine(
+                    ContentStore.truncateText(main, 36),
+                    15f, 0xFFFFFFFF, true));
+            if (!sub.isEmpty()) {
+                bubble.addView(bubbleLine(
+                        ContentStore.truncateText(sub, 36),
+                        13f, 0xFF8FCBF2, false));
+            }
+        }
+        return bubble;
+    }
+
     /** Translucent shaped item with short study text inside. */
     private View buildShapeView(Rotation.Item item, String shape,
             String fallSize) {
+        if ("text".equals(shape)) return buildBubbleView(item, fallSize);
         String main;
         String sub = "";
         if ("vocab".equals(item.type)) {

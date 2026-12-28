@@ -82,7 +82,7 @@ public final class ContentStore {
             + "\"opacity\":\"medium\",\"accent\":\"wallpaper\",\"textColor\":\"white\","
             + "\"textSize\":\"medium\",\"fallEnabled\":true,"
             + "\"fallIntervalSeconds\":60,\"fallStyle\":\"mix\","
-            + "\"fallMaxCards\":1,\"fallSize\":\"small\",\"fallShape\":\"mix\","
+            + "\"fallMaxCards\":1,\"fallSize\":\"small\",\"fallShape\":\"text\","
             + "\"fallAlpha\":0.9,\"fallDurationSeconds\":8,\"fallLane\":\"random\","
             + "\"fallTextSize\":\"medium\",\"widgetSymbolAlpha\":0.75,"
             + "\"rotationEnabled\":true,\"quietHours\":\"\"},\"items\":["
@@ -439,11 +439,12 @@ public final class ContentStore {
         return "medium".equals(s) ? 50 : 36;
     }
 
-    /** mix/leaf/bubble/petal/flower shape (blob = flower), null invalid. */
+    /** text (default chat-bubble) / mix / leaf/bubble/petal/flower
+     *  shape (blob = flower), null invalid. */
     public static String normalizeFallShape(String v) {
         if (v == null) return null;
         v = v.trim().toLowerCase();
-        if (v.equals("mix") || v.equals("leaf") || v.equals("bubble")
+        if (v.equals("text") || v.equals("mix") || v.equals("leaf") || v.equals("bubble")
                 || v.equals("petal") || v.equals("flower")) return v;
         if (v.equals("blob")) return "flower";
         return null;
@@ -453,7 +454,8 @@ public final class ContentStore {
     public static String pickFallShape(String shape, int index) {
         String[] shapes = {"leaf", "bubble", "petal", "flower"};
         String s = normalizeFallShape(shape);
-        if (s == null || s.equals("mix")) {
+        if (s == null) return "text";
+        if (s.equals("mix")) {
             return shapes[Math.abs(index) % shapes.length];
         }
         return s;
@@ -923,11 +925,12 @@ public final class ContentStore {
         return clampFallMaxCards(remote == null ? 1 : remote);
     }
 
-    /** Falling shape: mix (default) or leaf/bubble/petal/flower. */
+    /** Falling shape: text (default chat-bubble), mix, or
+     *  leaf/bubble/petal/flower. */
     public static String fallShape(Context ctx) {
         String remote = remoteSettings(ctx).fallShape;
         String shape = normalizeFallShape(remote);
-        return shape == null ? "mix" : shape;
+        return shape == null ? "text" : shape;
     }
 
     /** Falling-item size: tiny, small (default) or medium. */

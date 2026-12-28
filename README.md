@@ -6,7 +6,7 @@ interval (or at scheduled times), so study keeps catching his eye while he
 uses the phone. Ayaz changes `content.json` in this repo and the widget
 updates itself — **no app update needed**.
 
-- App: `com.taslim.rishuwidget`, v1.10, native Java, minSdk 24 / targetSdk 34
+- App: `com.taslim.rishuwidget`, v1.11, native Java, minSdk 24 / targetSdk 34
 - Content: `content.json` in this repo, served by GitHub Pages
   (`https://taslimrishu-17.github.io/rishu-widget/content.json`),
   raw GitHub URL as fallback, last cached copy offline
@@ -56,7 +56,7 @@ ignored.
   "fallStyle": "mix",
   "fallMaxCards": 1,
   "fallSize": "small",
-  "fallShape": "mix",
+  "fallShape": "text",
   "fallAlpha": 0.9,
   "fallDurationSeconds": 8,
   "fallLane": "random",
@@ -81,7 +81,7 @@ ignored.
 | `fallStyle` | `"mix"` / `"bubble"` / `"bounce"` / `"leaf"` / `"parachute"` | falling animation style |
 | `fallMaxCards` | `1` / `2` (default 1) | cards at once; 2 = sometimes a second, staggered |
 | `fallSize` | `"tiny"` / `"small"` (default) / `"medium"` | falling-item size (small ≈ 98-114dp wide, tiny ≈ 80-88dp, medium ≈ 148-170dp) |
-| `fallShape` | `"mix"` (default) / `"leaf"` / `"bubble"` / `"petal"` / `"flower"` | falling-item shape; mix = a different shape each time |
+| `fallShape` | `"text"` (default) / `"mix"` / `"leaf"` / `"bubble"` / `"petal"` / `"flower"` | falling-item look; text = small chat-message bubble (dark glass, word / Bangla meaning / one synonym, left-aligned, max ~150dp wide); mix = a different shape each time |
 | `fallAlpha` | 0.3-1.0 (default 0.9) | falling-shape transparency |
 | `fallDurationSeconds` | 4-15 (default 8) | fall speed; longer = slower |
 | `fallLane` | `"random"` (default) / `"left"` / `"center"` / `"right"` | where it falls |
@@ -228,9 +228,11 @@ permission, so a change may land a few minutes late while the phone sleeps.
 
 ## Falling study cards
 
-While other apps are in use, a small translucent shape — leaf,
-bubble, petal or flower (`fallShape`, default `"mix"`: a different
-shape each time) — with short study text inside it drops simply
+While other apps are in use, a small chat-message bubble
+(`fallShape` `"text"`, the default: semi-transparent dark glass,
+rounded, narrow ~140-150dp, text left-aligned like a message —
+word bold white, Bangla meaning sky, one synonym gold; leaf /
+bubble / petal / flower / mix remain available remotely) drops simply
 from the top of the screen down every `fallIntervalSeconds`
 (default 60), swaying/fluttering in rotating styles (bubble sway,
 bounce, leaf flutter, parachute) — 1 at a time, sometimes 2 when
