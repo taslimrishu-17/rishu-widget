@@ -33,9 +33,11 @@ import java.util.Random;
 
 /**
  * Falling study items: every fallIntervalSeconds (remote setting,
- * default 60s) a small chat-message bubble (fallShape "text", the
- * default: semi-transparent dark glass, word / Bangla meaning / one
- * synonym, left-aligned like a message; leaf/bubble/petal/flower/mix
+ * default 60s) a chat-message bubble (fallShape "text", the
+ * default: semi-transparent dark glass, one line "Word — meaning",
+ * left-aligned like a message, sized to the measured text — min
+ * ~80dp, max 92% of screen width, wrapping to at most 2 lines;
+ * leaf/bubble/petal/flower/mix
  * remain available remotely) with short study text inside it
  * drops simply from the top of the screen down over whatever app is
  * in use (Facebook, video, chat), swaying/fluttering as it falls,
@@ -321,6 +323,7 @@ public class FallService extends Service {
         final String style;
         final int widthPx;
         final int heightPx;
+        final int screenW;
         final int screenH;
         final long startMs;
         final float baseX; // px
@@ -334,13 +337,15 @@ public class FallService extends Service {
         boolean removed;
 
         Item(View view, WindowManager.LayoutParams params, String style,
-                int widthPx, int heightPx, int screenH, float baseX,
-                float startY, float baseAlpha, int durationSeconds) {
+                int widthPx, int heightPx, int screenW, int screenH,
+                float baseX, float startY, float baseAlpha,
+                int durationSeconds) {
             this.view = view;
             this.params = params;
             this.style = style;
             this.widthPx = widthPx;
             this.heightPx = heightPx;
+            this.screenW = screenW;
             this.screenH = screenH;
             this.baseX = baseX;
             this.y = startY;
@@ -379,6 +384,11 @@ public class FallService extends Service {
             float swayFreq = "leaf".equals(style) ? 0.85f : 0.65f;
             float x = baseX + (float) Math.sin(ageS * Math.PI * 2 * swayFreq)
                     * swayAmp;
+            // A text-sized bubble can be almost screen-wide; sway must
+            // never push it off either edge and hide the meaning.
+            if (widthPx <= screenW) {
+                x = Math.max(0f, Math.min(x, screenW - widthPx));
+            }
             float flutter = "leaf".equals(style)
                     ? (float) Math.sin(ageS * Math.PI * 2 * swayFreq) * 9f
                     : "parachute".equals(style)
@@ -419,17 +429,33 @@ public class FallService extends Service {
         String shape = ContentStore.pickFallShape(
                 ContentStore.fallShape(this), random.nextInt(4));
         String fallSize = ContentStore.fallSize(this);
-        int[] sizeDp = "text".equals(shape)
-                ? bubbleSizeDp(item, fallSize)
-                : FallShapeView.sizeDp(shape, fallSize);
-        int width = dp(sizeDp[0]);
-        int height = dp(sizeDp[1]);
-        final View view = buildShapeView(item, shape, fallSize);
-
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         int screenW = metrics.widthPixels;
         int screenH = metrics.heightPixels;
-        float margin = dp(20);
+        final View view = buildShapeView(item, shape, fallSize);
+        int width;
+        int height;
+        if ("text".equals(shape)) {
+            // Wrap-content: the bubble takes exactly the size its
+            // measured text needs (min ~80dp, max 92% of the screen
+            // width, wrapping to at most 2 lines) instead of a fixed
+            // width that truncated the meaning.
+            int maxWidth = Math.round(screenW * 0.92f);
+            view.measure(
+                    View.MeasureSpec.makeMeasureSpec(
+                            maxWidth, View.MeasureSpec.AT_MOST),
+                    View.MeasureSpec.makeMeasureSpec(
+                            0, View.MeasureSpec.UNSPECIFIED));
+            width = Math.max(dp(80),
+                    Math.min(view.getMeasuredWidth(), maxWidth));
+            height = view.getMeasuredHeight();
+        } else {
+            int[] sizeDp = FallShapeView.sizeDp(shape, fallSize);
+            width = dp(sizeDp[0]);
+            height = dp(sizeDp[1]);
+        }
+        float margin = Math.min(dp(20),
+                Math.max(0f, (screenW - width) / 2f));
         float maxX = Math.max(margin, screenW - width - margin);
         float laneFrac = ContentStore.fallLaneFraction(
                 ContentStore.fallLane(this), random.nextFloat());
@@ -458,7 +484,8 @@ public class FallService extends Service {
             return; // permission revoked mid-flight etc.
         }
         Item falling = new Item(view, params, style, width, height,
-                screenH, baseX, startY, ContentStore.fallAlpha(this),
+                screenW, screenH, baseX, startY,
+                ContentStore.fallAlpha(this),
                 ContentStore.fallDurationSeconds(this));
         activeItems.add(falling);
         handler.post(falling);
@@ -484,25 +511,6 @@ public class FallService extends Service {
     }
 
 
-    /** Chat-bubble size in dp: narrow (max ~150dp), height by lines. */
-    private int[] bubbleSizeDp(Rotation.Item item, String fallSize) {
-        int width = "tiny".equals(fallSize) ? 120
-                : "medium".equals(fallSize) ? 150 : 140;
-        int lines = 1;
-        if ("vocab".equals(item.type)) {
-            if (!item.meaning.isEmpty()) lines++;
-            if (!firstSynonym(item).isEmpty()) lines++;
-        } else if ("info".equals(item.type) && !item.title.isEmpty()
-                && !item.body.isEmpty()) {
-            lines = 2;
-        }
-        float scale = ContentStore.fallTextScale(
-                ContentStore.fallTextSize(this));
-        int height = Math.round((lines == 1 ? 42 : lines == 2 ? 64 : 84)
-                * Math.max(0.85f, Math.min(1.18f, scale)));
-        return new int[]{width, height};
-    }
-
     private String firstSynonym(Rotation.Item item) {
         if (item.synonym == null || item.synonym.trim().isEmpty()) return "";
         String syn = item.synonym.split(",")[0].trim();
@@ -516,7 +524,9 @@ public class FallService extends Service {
                 ContentStore.fallTextSize(this)));
         t.setTextColor(color);
         t.setGravity(Gravity.START);
-        t.setMaxLines(1);
+        // One logical line; only text too long for 92% of the screen
+        // wraps, to at most 2 lines, ellipsis only beyond that.
+        t.setMaxLines(2);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         t.setShadowLayer(dp(3), 0, dp(1), 0x99000000);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
@@ -524,11 +534,18 @@ public class FallService extends Service {
     }
 
     /** Simple chat-message bubble: semi-transparent dark glass,
-     *  rounded, left-aligned text. No shape, no pill design. */
+     *  rounded, left-aligned text. No shape, no pill design.
+     *  Wrap-content: no fixed width and no character truncation —
+     *  dropOne measures this view (min ~80dp, max 92% of screen
+     *  width) so the bubble is exactly as wide as its text needs.
+     *  One line: "Word — meaning" (current content already stores
+     *  it that way in word, with meaning/synonym empty). */
     private View buildBubbleView(Rotation.Item item, String fallSize) {
         LinearLayout bubble = new LinearLayout(this);
         bubble.setOrientation(LinearLayout.VERTICAL);
         bubble.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        bubble.setMinimumWidth(dp(80));
+        bubble.setMinimumHeight(dp(42));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xB314263F);
         bg.setCornerRadius(dp(18));
@@ -536,41 +553,40 @@ public class FallService extends Service {
         bubble.setBackground(bg);
         bubble.setPadding(dp(13), dp(9), dp(13), dp(9));
         if (Build.VERSION.SDK_INT >= 21) bubble.setElevation(dp(6));
+        String text;
         if ("vocab".equals(item.type)) {
-            bubble.addView(bubbleLine(
-                    ContentStore.truncateText(item.word, 24),
-                    15f, 0xFFFFFFFF, true));
-            if (!item.meaning.isEmpty()) {
-                bubble.addView(bubbleLine(
-                        ContentStore.truncateText(item.meaning, 36),
-                        13f, 0xFF8FCBF2, false));
+            text = item.word == null ? "" : item.word.trim();
+            String meaning = item.meaning == null
+                    ? "" : item.meaning.trim();
+            // Append the meaning only when it is not already part of
+            // the one-line "Word — meaning" stored in word.
+            if (!meaning.isEmpty() && !text.contains(meaning)) {
+                text = text.isEmpty() ? meaning : text + " — " + meaning;
             }
             String syn = firstSynonym(item);
-            if (!syn.isEmpty()) {
-                bubble.addView(bubbleLine(
-                        ContentStore.truncateText(syn, 24),
-                        12f, 0xFFE8B06D, false));
+            if (!syn.isEmpty() && !text.contains(syn)) {
+                text = text.isEmpty() ? syn : text + " · " + syn;
             }
         } else {
             String main;
             String sub = "";
             if ("flashcard".equals(item.type)) {
                 main = item.front;
+                sub = item.back;
             } else if ("mcq".equals(item.type)) {
                 main = item.question;
             } else {
                 main = item.title.isEmpty() ? item.body : item.title;
                 sub = item.title.isEmpty() ? "" : item.body;
             }
-            bubble.addView(bubbleLine(
-                    ContentStore.truncateText(main, 36),
-                    15f, 0xFFFFFFFF, true));
-            if (!sub.isEmpty()) {
-                bubble.addView(bubbleLine(
-                        ContentStore.truncateText(sub, 36),
-                        13f, 0xFF8FCBF2, false));
+            text = main == null ? "" : main.trim();
+            if (sub != null && !sub.trim().isEmpty()
+                    && !text.contains(sub.trim())) {
+                text = text.isEmpty() ? sub.trim()
+                        : text + " — " + sub.trim();
             }
         }
+        bubble.addView(bubbleLine(text, 15f, 0xFFFFFFFF, true));
         return bubble;
     }
 
